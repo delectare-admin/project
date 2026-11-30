@@ -10,10 +10,12 @@ function mediaUrl(bucket,name,token){return 'https://firebasestorage.googleapis.
 function catalogEntry(name,metadata){
  if(!validName(name)||!/^\d+$/.test(String(metadata.generation))||!String(metadata.contentType||'').startsWith('video/'))return null;
  const raw=metadata.metadata||{};if(raw.uploadValidation&&raw.uploadValidation!=='ready')return null;
- const limits={title:1000,desc:10000,category:100,uploaderUid:128,uploaderName:200,thumbUrl:4096,mutedCommentWords:20000,danmakuEnabled:5,commentsEnabled:5,dislikesEnabled:5,hlsUrl:4096,hlsSourceGeneration:50,streamProfile:40};
+ const limits={title:1000,desc:10000,category:100,uploaderUid:128,uploaderName:200,thumbUrl:4096,mutedCommentWords:20000,danmakuEnabled:5,commentsEnabled:5,dislikesEnabled:5,hlsUrl:4096,hlsSourceGeneration:50,streamProfile:40,visibility:16};
  const publicMetadata={};for(const[key,max]of Object.entries(limits))if(typeof raw[key]==='string')publicMetadata[key]=raw[key].slice(0,max);
+ const visibility=['public','unlisted','private'].includes(raw.visibility)?raw.visibility:'public';
+ publicMetadata.visibility=visibility;
  const timestamp=Date.parse(metadata.timeCreated||metadata.created);if(!Number.isFinite(timestamp))return null;
- return {schemaVersion:1,fullPath:name,generation:String(metadata.generation),uploadedAt:new Date(timestamp).toISOString(),publicMetadata};
+ return {schemaVersion:1,fullPath:name,generation:String(metadata.generation),uploadedAt:new Date(timestamp).toISOString(),visibility,publicMetadata};
 }
 function planFor(probe){
  const streams=Array.isArray(probe.streams)?probe.streams:[],video=streams.find(s=>s.codec_type==='video'&&!Number(s.disposition?.attached_pic||0));

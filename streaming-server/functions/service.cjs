@@ -9,13 +9,46 @@ function createService({db,storage,FieldValue,logger,now=Date.now}){
  async function getSource(name){try{return(await bucket.file(name).getMetadata())[0];}catch(e){if(Number(e.code)===404)return null;throw e;}}
  async function syncSource(name){
   if(!validName(name))return;
-  const metadata=await getSource(name),entry=metadata&&catalogEntry(name,metadata),catalog=db.doc('videoCatalog/'+idFor(name));
-  if(!entry){await catalog.delete();return;}
-  await catalog.set({...entry,observedAt:now()});
-  const custom=metadata.metadata||{},already=custom.streamProfile===PROFILE&&custom.hlsSourceGeneration===String(metadata.generation);
+  const docId=idFor(name),metadata=await getSource(name),entry=metadata&&catalogEntry(name,metadata),catalog=db.doc('videoCatalog/'+docId);
+  if(!entry){await catalog.delete().catch(()=>{});return;}
+  const ownerUid=typeof entry.publicMetadata?.uploaderUid==='string'&&entry.publicMetadata.uploaderUid&&entry.publicMetadata.uploaderUid.length<=128&&!entry.publicMetadata.uploaderUid.includes('/')?entry.publicMetadata.uploaderUid:'';
+  const indexOps=[];
+  if(entry.visibility==='public'){
+   const {visibility:_v,...publicRecord}=entry;
+   indexOps.push(catalog.set({...publicRecord,observedAt:now()}));
+  }else{
+   indexOps.push(catalog.delete().catch(()=>{}));
+  }
+  if(ownerUid){
+   indexOps.push(db.doc('creatorVideoIndex/'+ownerUid+'/items/'+docId).set({...entry,observedAt:now()}));
+  }
+  await Promise.all(indexOps);
+  const custom=metadata.metadata||{};
+  if(entry.visibility==='private'){
+   // 非公開動画はHLSを生成せず、既存HLS・進行中ジョブがあれば削除・キャンセルする
+   const jobRef=db.doc('streamingJobs/'+jobFor(name,metadata.generation));
+   await Promise.all([
+    bucket.deleteFiles({prefix:'hls/'+PROFILE+'/'+docId+'/',force:true}).catch(()=>{}),
+    db.runTransaction(async tx=>{const snap=await tx.get(jobRef);if(snap.exists&&snap.data().status!=='cancelled')tx.update(jobRef,{status:'cancelled',reason:'private-video',finishedAt:now()});}).catch(()=>{})
+   ]);
+   if(custom.hlsUrl||custom.hlsSourceGeneration||custom.streamProfile){
+    await bucket.file(name).setMetadata({metadata:{...custom,hlsUrl:'',hlsSourceGeneration:'',streamProfile:''}},{ifGenerationMatch:metadata.generation,ifMetagenerationMatch:metadata.metageneration}).catch(()=>{});
+   }
+   return;
+  }
+  const already=custom.streamProfile===PROFILE&&custom.hlsSourceGeneration===String(metadata.generation)&&Boolean(custom.hlsUrl);
   if(already||!Number.isSafeInteger(Number(metadata.size))||Number(metadata.size)<=0||Number(metadata.size)>MAX_SOURCE_BYTES)return;
   const job=db.doc('streamingJobs/'+jobFor(name,metadata.generation));
-  await db.runTransaction(async tx=>{if((await tx.get(job)).exists)return;tx.create(job,{name,generation:String(metadata.generation),status:'queued',attempts:0,createdAt:now()});});
+  await db.runTransaction(async tx=>{
+   const existing=await tx.get(job);
+   if(existing.exists){
+    if(['cancelled','ready','skipped'].includes(existing.data()?.status)){
+     tx.set(job,{name,generation:String(metadata.generation),status:'queued',attempts:0,createdAt:now()});
+    }
+    return;
+   }
+   tx.create(job,{name,generation:String(metadata.generation),status:'queued',attempts:0,createdAt:now()});
+  });
  }
  async function acquire(jobId){
   if(!/^[a-f0-9]{64}$/.test(jobId))return null;
@@ -46,8 +79,10 @@ function createService({db,storage,FieldValue,logger,now=Date.now}){
   let temporary=null,prefix=null,published=false,status='skipped',reason='source-unavailable';
   try{
    const meta=await getSource(job.name);
-   if(!meta||String(meta.generation)!==job.generation||!catalogEntry(job.name,meta))return true;
-   if(meta.metadata?.streamProfile===PROFILE&&meta.metadata?.hlsSourceGeneration===job.generation){status='ready';reason='';return true;}
+   const entry=meta&&catalogEntry(job.name,meta);
+   if(!meta||String(meta.generation)!==job.generation||!entry)return true;
+   if(entry.visibility==='private'){status='cancelled';reason='private-video';return true;}
+   if(meta.metadata?.streamProfile===PROFILE&&meta.metadata?.hlsSourceGeneration===job.generation&&meta.metadata?.hlsUrl){status='ready';reason='';return true;}
    if(job.previousLease&&/^[a-f0-9-]{36}$/.test(job.previousLease))await bucket.deleteFiles({prefix:'hls/'+PROFILE+'/'+idFor(job.name)+'/'+job.generation+'/'+job.previousLease+'/',force:true});
    if(Number(meta.size)>MAX_SOURCE_BYTES){reason='optimization-size-limit';return true;}
    temporary=await fs.mkdtemp(path.join(os.tmpdir(),'submovie-stream-'));const source=path.join(temporary,'source'),output=path.join(temporary,'out');await fs.mkdir(output);
@@ -68,8 +103,8 @@ function createService({db,storage,FieldValue,logger,now=Date.now}){
    const uploads=[...names,'master.m3u8'];let next=0;
    async function upload(){while(next<uploads.length){const name=uploads[next++];await bucket.upload(path.join(output,name),{destination:prefix+name,resumable:false,preconditionOpts:{ifGenerationMatch:0},metadata:{contentType:name.endsWith('.ts')?'video/mp2t':'application/vnd.apple.mpegurl',cacheControl:'public,max-age=31536000,immutable',metadata:{firebaseStorageDownloadTokens:token,streamProfile:PROFILE}}});}}
    const uploadResults=await Promise.allSettled(Array.from({length:Math.min(10,uploads.length)},upload));if(uploadResults.some(r=>r.status==='rejected'))throw Error('output-upload-failed');
-   const latest=await getSource(job.name),record=await db.doc('streamingJobs/'+job.jobId).get();
-   if(!latest||String(latest.generation)!==job.generation||record.data()?.status!=='processing'||record.data()?.lease!==job.lease)throw Error('source-changed');
+   const latest=await getSource(job.name),latestEntry=latest&&catalogEntry(job.name,latest),record=await db.doc('streamingJobs/'+job.jobId).get();
+   if(!latest||String(latest.generation)!==job.generation||!latestEntry||latestEntry.visibility==='private'||record.data()?.status!=='processing'||record.data()?.lease!==job.lease)throw Error('source-changed');
    // A metageneration precondition prevents overwriting a title, policy or deletion that changed during conversion.
    await bucket.file(job.name).setMetadata({metadata:{...(latest.metadata||{}),hlsUrl:mediaUrl(BUCKET,prefix+'master.m3u8',token),hlsSourceGeneration:job.generation,streamProfile:PROFILE}}, {ifMetagenerationMatch:latest.metageneration,ifGenerationMatch:job.generation});
    published=true;status='ready';reason='';await syncSource(job.name);
@@ -101,7 +136,7 @@ function createService({db,storage,FieldValue,logger,now=Date.now}){
   if(!pageToken)await db.doc('performanceStatus/catalog').set({ready:true,schemaVersion:1,updatedAt:now()});
   // Reconcile missed delete events without scanning all catalog entries at once.
   const auditRef=db.doc('streamingControl/catalogAudit'),audit=(await auditRef.get()).data()||{};let q=db.collection('videoCatalog').orderBy('__name__').limit(50);if(audit.after)q=q.startAfter(audit.after);
-  const records=await q.get();for(const doc of records.docs){const data=doc.data();if(validName(data.fullPath)&&!await getSource(data.fullPath))await doc.ref.delete();}
+  const records=await q.get();for(const doc of records.docs){const data=doc.data();if(validName(data.fullPath)){const src=await getSource(data.fullPath),ent=src&&catalogEntry(data.fullPath,src);if(!ent||ent.visibility!=='public')await doc.ref.delete();}}
   await auditRef.set({after:records.size===50?records.docs.at(-1).id:null});
  }
  async function normalizeComments(){

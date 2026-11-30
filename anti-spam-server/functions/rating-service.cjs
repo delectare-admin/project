@@ -20,6 +20,7 @@ function createRatingService({db,bucket,FieldValue,Timestamp,HttpsError}){
   return db.runTransaction(async tx=>{
    const [checked,publicSnap,privateSnap,requestSnap]=await Promise.all([metadataCheck,tx.get(reference),tx.get(privateRef),tx.get(requestRef)]);
    if(checked.error)throw new HttpsError(Number(checked.error.code)===404?'not-found':'unavailable','動画を確認できませんでした。');
+   if(checked.metadata.metadata?.visibility==='private'&&checked.metadata.metadata?.uploaderUid!==uid)throw new HttpsError('permission-denied','この動画は非公開です。');
    if(kind==='video'&&data.value==='dislike'&&checked.metadata.metadata?.dislikesEnabled==='false')throw new HttpsError('failed-precondition','投稿者が低評価をオフにしています。');
    if(kind==='comment'&&(!publicSnap.exists||publicSnap.data().type!=='normal'||publicSnap.data().videoId!==videoId))throw new HttpsError('not-found','コメントが削除されています。');
    const current=publicSnap.exists?publicSnap.data():{views:0,likes:0,dislikes:0,ratingSchemaVersion:VERSION,ratingRevision:0};

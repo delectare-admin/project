@@ -1,5 +1,7 @@
 'use strict';
-const ALLOWED = new Set(['interactionSettingsVersion','title','desc','category','thumbUrl','mutedCommentWords','danmakuEnabled','commentsEnabled','dislikesEnabled']);
+const ALLOWED = new Set(['interactionSettingsVersion','title','desc','category','thumbUrl','mutedCommentWords','danmakuEnabled','commentsEnabled','dislikesEnabled','visibility']);
+const VISIBILITIES = new Set(['public','unlisted','private']);
+function normalizeVisibility(value){return VISIBILITIES.has(value)?value:'public';}
 function fail(message){const error=new Error(message);error.invalidUpload=true;return error;}
 function cleanDetails(value,required=false) {
  if (!value||typeof value!=='object'||Array.isArray(value)) throw fail('動画の設定を確認してください。');
@@ -11,7 +13,9 @@ function cleanDetails(value,required=false) {
   if (v !== '1') {
     throw fail('動画設定のバージョンを確認してください。');
   }
-} else if (['danmakuEnabled', 'commentsEnabled', 'dislikesEnabled'].includes(key)) {
+} else if (key === 'visibility') {
+   if(!VISIBILITIES.has(v))throw fail('公開設定を確認してください。');
+  } else if (['danmakuEnabled', 'commentsEnabled', 'dislikesEnabled'].includes(key)) {
    if(!['true','false'].includes(v))throw fail('動画機能の設定を確認してください。');
   }else if(key==='mutedCommentWords') {
    let words;try{words=JSON.parse(v);}catch{throw fail('ミュートワードを確認してください。');}
@@ -33,4 +37,4 @@ async function validateThumbnail(bucket,uid,value,previous='') {
  const [metadata]=await bucket.file(name).getMetadata();
  if(metadata.metadata?.uploaderUid!==uid||!/^image\/(jpeg|png|webp|gif)$/.test(metadata.contentType||''))throw fail('自分のサムネイルだけ指定できます。');
 }
-module.exports={cleanDetails,validateThumbnail};
+module.exports={cleanDetails,validateThumbnail,normalizeVisibility,VISIBILITIES};

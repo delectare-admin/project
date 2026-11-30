@@ -46,8 +46,12 @@ function createCreatorLab({db,bucket,FieldValue,FieldPath,HttpsError,now=Date.no
  async function related(uid,ids){for(const id of new Set(ids.filter(Boolean)))await owner(uid,id);}
  async function privateCall(uid,data){
   if(typeof uid!=='string'||!uid||uid.includes('/'))fail('unauthenticated','ログインしてください。');
-  const op=data?.op;if(!['getChannel','saveChannel','getVideoDetails','saveVideoDetails','comments','moderate','analytics','subscriberVisibility','syncSubscriberCard','syncSubscriberCards','recentSubscribers'].includes(op))fail('invalid-argument','操作を確認してください。');
+  const op=data?.op;if(!['getChannel','saveChannel','getVideoDetails','saveVideoDetails','comments','moderate','analytics','subscriberVisibility','syncSubscriberCard','syncSubscriberCards','recentSubscribers','ownVideos'].includes(op))fail('invalid-argument','操作を確認してください。');
   await limit(uid,['saveChannel','saveVideoDetails','moderate','syncSubscriberCard','syncSubscriberCards'].includes(op)||(op==='subscriberVisibility'&&Object.hasOwn(data,'visible')));
+  if(op==='ownVideos'){
+   const snap=await db.collection('creatorVideoIndex/'+uid+'/items').orderBy('uploadedAt','desc').get();
+   return{ok:true,videos:snap.docs.map(d=>d.data())};
+  }
   if(['subscriberVisibility','syncSubscriberCard','syncSubscriberCards','recentSubscribers'].includes(op))return subscriberDirectory.call(uid,data);
   if(op==='getChannel'){const s=await db.doc('creatorLabChannels/'+uid).get();return{ok:true,channel:channelInput(s.data()||{})};}
   if(op==='saveChannel'){
@@ -83,13 +87,14 @@ function createCreatorLab({db,bucket,FieldValue,FieldPath,HttpsError,now=Date.no
   const snapshots=await db.getAll(...refs);const series=snapshots.map((s,i)=>({date:new Date(start-(days-1-i)*day+jst).toISOString().slice(0,10),views:Math.max(0,Number(s.data()?.count)||0)}));
   const result={series,periodViews:series.reduce((n,d)=>n+d.views,0),periodDays:days};await cache.set({at:now(),result});return{ok:true,...result};
  }
- async function publicCall(data){
+ async function publicCall(data,callerUid=''){
   if(data?.kind==='channel'){
    if(typeof data.uid!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(data.uid))fail('invalid-argument','チャンネルを確認してください。');
    const snap=await db.doc('creatorLabChannels/'+data.uid).get();let channel;try{channel=channelInput(snap.data()||{});}catch{channel=channelInput({});}return{ok:true,channel};
   }
   if(data?.kind==='video'&&videoPath(data.videoId)){
    let meta;try{[meta]=await bucket.file(data.videoId).getMetadata();}catch{fail('not-found','動画が見つかりません。');}
+   if(meta.metadata?.visibility==='private'&&meta.metadata?.uploaderUid!==callerUid)fail('permission-denied','この動画は非公開です。');
    const id=meta.metadata?.uploaderUid;if(!id||!/^[A-Za-z0-9_-]{1,128}$/.test(id))return{ok:true,details:videoDetailsInput({}),channel:channelInput({})};
    const[snap,c]=await Promise.all([db.doc('creatorLabVideoDetails/'+digest(data.videoId)).get(),db.doc('creatorLabChannels/'+id).get()]);
    let details,channel;try{details=videoDetailsInput(snap.data()?.ownerUid===id&&snap.data()?.sourceGeneration===String(meta.generation)?snap.data():{});}catch{details=videoDetailsInput({});}try{channel=channelInput(c.data()||{});}catch{channel=channelInput({});}

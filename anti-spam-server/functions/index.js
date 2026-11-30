@@ -17,7 +17,7 @@ const {getAppCheck}=require('firebase-admin/app-check');
 const {createAppCheckGate}=require('./app-check-gate.cjs');
 const {createRatingService}=require('./rating-service.cjs');
 const {validateReservation,POLICY_VERSION}=require('./upload-policy.cjs');
-const {cleanDetails,validateThumbnail}=require('./video-metadata.cjs');
+const {cleanDetails,validateThumbnail,normalizeVisibility}=require('./video-metadata.cjs');
 
 initializeApp();
 
@@ -95,8 +95,89 @@ function validId(value) {
     /^[A-Za-z0-9_-]{1,128}$/.test(value);
 }
 
+function catalogDocId(videoId) {
+  return createHash('sha256').update(videoId).digest('hex');
+}
+
+function streamingJobId(videoId, generation) {
+  return createHash('sha256').update(videoId + '\n' + String(generation)).digest('hex');
+}
+
+async function purgePrivateHls(videoId, generation) {
+  const docId = catalogDocId(videoId);
+  const ops = [
+    bucket.deleteFiles({ prefix: 'hls/adaptive-v1/' + docId + '/', force: true }).catch(err => {
+      console.warn('private_hls_delete_failed', err?.message || err);
+    })
+  ];
+  if (/^\d+$/.test(String(generation))) {
+    const jobRef = db.doc('streamingJobs/' + streamingJobId(videoId, generation));
+    ops.push(
+      db.runTransaction(async tx => {
+        const snap = await tx.get(jobRef);
+        if (snap.exists) {
+          tx.update(jobRef, { status: 'cancelled', reason: 'private-video', finishedAt: Date.now() });
+        }
+      }).catch(err => {
+        console.warn('private_hls_job_cancel_failed', err?.message || err);
+      })
+    );
+  }
+  await Promise.all(ops);
+}
+
+function buildCatalogRecord(videoId, metadata, customMetadata) {
+  const raw = customMetadata || {};
+  const limits = {
+    title: 1000, desc: 10000, category: 100, uploaderUid: 128, uploaderName: 200,
+    thumbUrl: 4096, mutedCommentWords: 20000, danmakuEnabled: 5, commentsEnabled: 5,
+    dislikesEnabled: 5, hlsUrl: 4096, hlsSourceGeneration: 50, streamProfile: 40, visibility: 16
+  };
+  const publicMetadata = {};
+  for (const [key, max] of Object.entries(limits)) {
+    if (typeof raw[key] === 'string') publicMetadata[key] = raw[key].slice(0, max);
+  }
+  const visibility = normalizeVisibility(raw.visibility);
+  publicMetadata.visibility = visibility;
+  const ts = Date.parse(metadata.timeCreated || metadata.created || '') || Date.now();
+  return {
+    schemaVersion: 1,
+    fullPath: videoId,
+    generation: String(metadata.generation || ''),
+    uploadedAt: new Date(ts).toISOString(),
+    visibility,
+    publicMetadata
+  };
+}
+
+async function syncVideoIndexes(videoId, metadata, customMetadata) {
+  const docId = catalogDocId(videoId);
+  const entry = buildCatalogRecord(videoId, metadata, customMetadata);
+  const catalogRef = db.doc('videoCatalog/' + docId);
+  const ownerUid = typeof customMetadata?.uploaderUid === 'string' &&
+    customMetadata.uploaderUid.length > 0 &&
+    customMetadata.uploaderUid.length <= 128 &&
+    !customMetadata.uploaderUid.includes('/')
+    ? customMetadata.uploaderUid
+    : '';
+  const ops = [];
+  if (entry.visibility === 'public') {
+    const { visibility: _v, ...publicRecord } = entry;
+    ops.push(catalogRef.set({ ...publicRecord, observedAt: Date.now() }));
+  } else {
+    ops.push(catalogRef.delete().catch(() => {}));
+  }
+  if (ownerUid) {
+    ops.push(db.doc('creatorVideoIndex/' + ownerUid + '/items/' + docId).set({
+      ...entry,
+      observedAt: Date.now()
+    }));
+  }
+  await Promise.all(ops);
+}
+
 // 動画のコメント設定をサーバーでも確認する
-async function getPolicy(videoId, type, text) {
+async function getPolicy(videoId, type, text, uid = '') {
   if (
     typeof videoId !== 'string' ||
     !videoId.startsWith('videos/') ||
@@ -128,6 +209,13 @@ async function getPolicy(videoId, type, text) {
   }
 
   const cm = metadata.metadata || {};
+
+  if (cm.visibility === 'private' && cm.uploaderUid !== uid) {
+    throw new HttpsError(
+      'permission-denied',
+      'この動画は非公開です。'
+    );
+  }
 
   const feature = type === 'danmaku'
     ? 'danmakuEnabled'
@@ -262,10 +350,31 @@ exports.submovieGuard = onCall({
       catch(error){throw new HttpsError(error.invalidUpload?'invalid-argument':'unavailable',error.invalidUpload?error.message:'サムネイルを確認できませんでした。');}
     }
     const next={...metadata.metadata,...changes};
+    const isNowPrivate=d.action==='editVideo'&&normalizeVisibility(next.visibility)==='private';
+    const becamePrivate=isNowPrivate&&metadata.metadata?.visibility!=='private';
+    if(becamePrivate){
+      // 非公開化時に既存ダウンロードトークンをローテーションし、過去URLからの直接再生を遮断する
+      next.firebaseStorageDownloadTokens=randomUUID();
+    }
+    if(isNowPrivate){
+      // 非公開動画ではHLS（.m3u8/.ts）を無効化し、直リンク再生を防止する
+      next.hlsUrl='';
+      next.hlsSourceGeneration='';
+      next.streamProfile='';
+    }
     if(Buffer.byteLength(JSON.stringify(next),'utf8')>7800)throw new HttpsError('invalid-argument','動画の設定が大きすぎます。');
-    try{await file.setMetadata({metadata:next},{ifGenerationMatch:metadata.generation,ifMetagenerationMatch:metadata.metageneration});}
+    let updatedMeta;
+    try{[updatedMeta]=await file.setMetadata({metadata:next},{ifGenerationMatch:metadata.generation,ifMetagenerationMatch:metadata.metageneration});}
     catch(error){throw new HttpsError(Number(error.code)===412?'aborted':'unavailable','動画の設定が変更されました。開き直してください。');}
-    return {ok:true,customMetadata:next};
+    if(d.action==='editVideo'){
+      const postOps=[syncVideoIndexes(d.videoId,updatedMeta||metadata,next).catch(err=>console.warn('video_index_sync_failed',err?.message||err))];
+      if(isNowPrivate){
+        postOps.push(purgePrivateHls(d.videoId,metadata.generation));
+      }
+      await Promise.all(postOps);
+    }
+    const {firebaseStorageDownloadTokens:_tok,...safeCustomMetadata}=next;
+    return {ok:true,customMetadata:safeCustomMetadata};
   }
 
   // 動画削除時は投稿許可も無効にする
@@ -348,6 +457,12 @@ exports.submovieGuard = onCall({
         );
       }
     }
+
+    const docId = catalogDocId(d.videoId);
+    await Promise.all([
+      db.doc('videoCatalog/' + docId).delete().catch(() => {}),
+      db.doc('creatorVideoIndex/' + uid + '/items/' + docId).delete().catch(() => {})
+    ]);
 
     return { ok: true };
   }
@@ -481,7 +596,7 @@ exports.submovieGuard = onCall({
   const danmakuStyle = type === 'danmaku' ? readDanmakuStyle(d.danmakuStyle) : null;
 
   // Keep the current Storage policy authoritative; do not cache permissions.
-  const policyCheck = getPolicy(d.videoId, type, text).then(() => null, error => error);
+  const policyCheck = getPolicy(d.videoId, type, text, uid).then(() => null, error => error);
 
   // コメント1件につき合計5回まで編集
   if (d.action === 'edit') {
@@ -721,5 +836,5 @@ exports.submovieCreatorLab=onCall({region:'asia-northeast1',timeoutSeconds:60,me
 exports.submovieChannelPresentation=onCall({region:'asia-northeast1',timeoutSeconds:30,memory:'256MiB',maxInstances:5,concurrency:40,enforceAppCheck:appCheckPolicy.mode==='enforce'},async request=>{
  if(!creatorRuntimeSafe(process.version))throw new HttpsError('failed-precondition','ラボのサーバーのセキュリティ更新待ちです。しばらくしてからお試しください。');
  if(!appCheckGate.callable(request))throw new HttpsError('unauthenticated','ページを再読み込みしてください。');
- return creatorLabService.publicCall(request.data);
+ return creatorLabService.publicCall(request.data,request.auth?.uid||'');
 });

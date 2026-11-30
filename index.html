@@ -5,7 +5,7 @@
   <!-- セキュリティ設定：scriptの本文を変更した場合は、script-srcのsha256ハッシュも再計算してください。
        HTMLだけで設定できないX-Frame-Options等の代わりに、無効なmetaタグは追加していません。 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-UM2CCSD32kcdZ6OCzGyp5jJa33XY7gu287LwNmkVVqc=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
+    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-ptH7jClGwz7jLpplqiIP7KoQ/YYPMqRHXMSgAsS8Xx8=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
     script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' https: data: blob:;
@@ -4027,6 +4027,70 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
   content-visibility: visible;
 }
 
+/* ===== 公開設定バッジ＆非公開動画ゲート ===== */
+.video-visibility-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  margin: 0 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f2f2f2;
+  color: #444;
+}
+.video-visibility-badge[hidden] { display: none !important; }
+.video-visibility-badge svg { width: 14px; height: 14px; flex-shrink: 0; }
+.video-visibility-badge.is-unlisted { background: #fff8c5; color: #7a5200; }
+.video-visibility-badge.is-private { background: #f2f2f2; color: #555; }
+#privateVideoGate {
+  max-width: 520px;
+  margin: 64px auto;
+  padding: 36px 24px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+#privateVideoGate[hidden] { display: none !important; }
+.private-gate-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #444;
+  display: grid;
+  place-items: center;
+}
+.private-gate-icon svg { width: 28px; height: 28px; }
+#privateVideoGate h2 { margin: 0 0 8px; font-size: 20px; color: #0f0f0f; }
+#privateVideoGate p { margin: 0 0 22px; font-size: 14px; color: #606060; line-height: 1.6; }
+#privateVideoGateHomeBtn {
+  background: #0f0f0f;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#privateVideoGateHomeBtn:hover { opacity: 0.9; }
+@media (max-width:768px), (hover:none) and (pointer:coarse) {
+  @media (prefers-color-scheme:dark) {
+    .video-visibility-badge.is-unlisted { background: #3b2f0b; color: #f2cc60; }
+    .video-visibility-badge.is-private { background: #272727; color: #ccc; }
+    #privateVideoGate { background: #212121; border-color: #3f3f3f; }
+    .private-gate-icon { background: #303030; color: #ddd; }
+    #privateVideoGate h2 { color: #f1f1f1; }
+    #privateVideoGate p { color: #aaa; }
+    #privateVideoGateHomeBtn { background: #f1f1f1; color: #0f0f0f; }
+  }
+}
+
 </style>
 
   <link rel="stylesheet" href="./assets/ui-icons-v1.css?v=20261022">
@@ -4179,7 +4243,15 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
 
     <!-- 視聴画面 -->
     <div id="watchScreen" style="display:none;">
-      <div class="watch-layout">
+      <section id="privateVideoGate" hidden aria-live="polite">
+        <div class="private-gate-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"></path></svg>
+        </div>
+        <h2 id="privateVideoGateTitle"><span data-ui-copy="この動画は非公開です">この動画は非公開です</span></h2>
+        <p id="privateVideoGateDesc"><span data-ui-copy="この動画は投稿者によって非公開に設定されています。">この動画は投稿者によって非公開に設定されています。</span></p>
+        <button type="button" id="privateVideoGateHomeBtn"><span data-ui-copy="ホームに戻る">ホームに戻る</span></button>
+      </section>
+      <div class="watch-layout" id="watchLayout">
 
         <!-- 左カラム：メインエリア -->
         <div class="watch-main">
@@ -4207,6 +4279,7 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
           <div class="video-meta-bar">
             <div class="title-area">
               <h1 class="video-title" id="mainTitle"><span data-ui-copy="動画のタイトル">動画のタイトル</span></h1>
+              <div id="videoVisibilityBadge" class="video-visibility-badge" hidden></div>
               <div class="uploader-info-container">
                 <div id="uploaderAvatar" style="width:40px; height:40px; border-radius:50%; background-color:#ccc; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:18px; cursor:pointer; flex-shrink:0;"></div>
                 <div id="uploaderDetails" class="uploader-details">
@@ -4371,6 +4444,14 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
                 <option value="学問・教養" data-ui-copy="学問・教養">学問・教養</option><option value="3D・技術" data-ui-copy="3D・技術">3D・技術</option><option value="その他" data-ui-copy="その他">その他</option>
               </select>
             </div>
+            <div class="input-group">
+              <label for="videoVisibilityInput"><span data-ui-copy="公開設定">公開設定</span></label>
+              <select id="videoVisibilityInput">
+                <option value="public" data-ui-copy="公開">公開</option>
+                <option value="unlisted" data-ui-copy="限定公開">限定公開</option>
+                <option value="private" data-ui-copy="非公開">非公開</option>
+              </select>
+            </div>
             <details id="uploadAdvancedSettings" class="studio-advanced"><summary id="uploadAdvancedTitle"></summary><fieldset class="video-interaction-settings">
               <legend><span data-ui-copy="コメント・弾幕の設定">コメント・弾幕の設定</span></legend>
               <div class="input-group">
@@ -4456,6 +4537,14 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
             <option value="エンタメ" data-ui-copy="エンタメ">エンタメ</option><option value="漫画" data-ui-copy="漫画">漫画</option><option value="アニメ" data-ui-copy="アニメ">アニメ</option>
             <option value="映画" data-ui-copy="映画">映画</option><option value="音楽" data-ui-copy="音楽">音楽</option><option value="ゲーム" data-ui-copy="ゲーム">ゲーム</option>
             <option value="学問・教養" data-ui-copy="学問・教養">学問・教養</option><option value="3D・技術" data-ui-copy="3D・技術">3D・技術</option><option value="その他" data-ui-copy="その他">その他</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="editVisibilityInput"><span data-ui-copy="公開設定">公開設定</span></label>
+          <select id="editVisibilityInput">
+            <option value="public" data-ui-copy="公開">公開</option>
+            <option value="unlisted" data-ui-copy="限定公開">限定公開</option>
+            <option value="private" data-ui-copy="非公開">非公開</option>
           </select>
         </div>
             <fieldset class="video-interaction-settings">
@@ -4644,6 +4733,86 @@ async function getSubmovieAppCheckToken(force=false){
     const storage = getStorage(app);
     const db = getFirestore(app);
     const auth = getAuth(app);
+    let authInitialized = false;
+    const authReadyPromise = new Promise(resolve => {
+      const stop = onAuthStateChanged(auth, () => {
+        authInitialized = true;
+        stop();
+        resolve();
+      });
+    });
+
+    function normalizeVisibility(value) {
+      const raw = typeof value === 'string'
+        ? value
+        : (value?.visibility || value?.originalCustomMetadata?.visibility || '');
+      return ['public', 'unlisted', 'private'].includes(raw) ? raw : 'public';
+    }
+    function isPublicVideo(video) {
+      return Boolean(video) && normalizeVisibility(video) === 'public';
+    }
+    let currentVideoVisibility = 'public';
+    let currentVideoOwnerUid = '';
+
+    function updateWatchVisibilityBadge(vis) {
+      const badge = document.getElementById('videoVisibilityBadge');
+      if (!badge) return;
+      const v = normalizeVisibility(vis);
+      if (v === 'public') {
+        badge.hidden = true;
+        badge.replaceChildren();
+        badge.className = 'video-visibility-badge';
+        return;
+      }
+      badge.className = 'video-visibility-badge ' + (v === 'unlisted' ? 'is-unlisted' : 'is-private');
+      badge.replaceChildren(
+        createUiIcon(v === 'unlisted' ? 'link' : 'lock'),
+        document.createTextNode(v === 'unlisted' ? t("限定公開") : t("非公開"))
+      );
+      badge.hidden = false;
+    }
+
+    function hidePrivateVideoGate() {
+      const gate = document.getElementById('privateVideoGate');
+      const layout = document.getElementById('watchLayout');
+      if (gate) gate.hidden = true;
+      if (layout) layout.hidden = false;
+    }
+
+    function showPrivateVideoGate(videoId, updateUrl = false) {
+      creatorLab?.route("watch");
+      creatorLab?.closeMenu();
+      stopMainPlayback();
+      if (unsubscribeComments) {
+        unsubscribeComments();
+        unsubscribeComments = null;
+      }
+      currentVideoId = videoId || '';
+      currentVideoVisibility = 'private';
+      currentVideoOwnerUid = '';
+      document.title = t("この動画は非公開です") + '｜' + t("ゆるゆる動画");
+      document.body.classList.add('watch-mode');
+      homeScreen.style.display = 'none';
+      channelScreen.style.display = 'none';
+      manageScreen.style.display = 'none';
+      watchScreen.style.display = 'block';
+      const gate = document.getElementById('privateVideoGate');
+      const layout = document.getElementById('watchLayout');
+      if (layout) layout.hidden = true;
+      if (gate) gate.hidden = false;
+      updateWatchVisibilityBadge('public');
+      if (updateUrl && videoId) {
+        const nextUrl = window.location.pathname + '?v=' + encodeURIComponent(videoId);
+        if (window.location.pathname + window.location.search !== nextUrl) {
+          window.history.pushState(null, '', nextUrl);
+        }
+      }
+    }
+
+    document.getElementById('privateVideoGateHomeBtn')?.addEventListener('click', () => {
+      hidePrivateVideoGate();
+      returnToHomeList();
+    });
 
 const callSubmovieGuard = guardCallable(
   getGuardFunctions(app, 'asia-northeast1'),
@@ -6041,6 +6210,9 @@ async function secureAuthChanged(user) {
   updateAvatarLetter();
   refreshCommentProfiles();
   if (document.body.classList.contains('watch-mode') && currentVideoId) {
+    if (currentVideoVisibility === 'private' && (!currentUser || currentUser.uid !== currentVideoOwnerUid)) {
+      showPrivateVideoGate(currentVideoId, false);
+    }
     const activeUploaderUid = uploaderNameEl.dataset.uid || '';
     blockUserBtn.style.display = (currentUser && activeUploaderUid && currentUser.uid !== activeUploaderUid) ? 'block' : 'none';
     const saveVideoBtn = document.getElementById('saveVideoBtn');
@@ -6162,7 +6334,7 @@ async function secureSubscribe() {
               observeCount:(channel,element)=>{displaySubscriberCount(channel,element,false);return()=>{subscriberCountListeners.get(element)?.();subscriberCountListeners.delete(element);};},
               readSubscription:async channel=>{const u=auth.currentUser;if(!u||u.isAnonymous)return false;const snap=await getDoc(doc(db,'userPrivate',u.uid,'subscriptions',channel));if(auth.currentUser?.uid!==u.uid)throw Error(t("ログイン状態が変わりました。"));return snap.exists()&&snap.data().active===true;},
               subscribe:async(channel,desired)=>{const u=auth.currentUser;const result=await setChannelSubscription(u,channel,desired);if(auth.currentUser?.uid!==u?.uid)throw Error(t("ログイン状態が変わりました。"));currentUserSubscriptions=currentUserSubscriptions.filter(value=>value!==channel);if(result.active)currentUserSubscriptions.push(channel);syncSubscriptionStrip();return result;},
-              visible:v=>!currentUserBlocks.includes(v.uploaderUid)&&!subMovieIsMuted(v.title,v.desc,v.uploaderName),
+              visible:v=>isPublicVideo(v)&&!currentUserBlocks.includes(v.uploaderUid)&&!subMovieIsMuted(v.title,v.desc,v.uploaderName),
               renderVideos:(list,container)=>{cardObserver.disconnect();renderGrid(list,container);[...container.querySelectorAll('.grid-item')].forEach((card,index)=>decorateHomeCard(card,list[index],cardObserver));},
               clearCards:()=>cardObserver.disconnect(),openVideo:v=>watchVideo(v),
               views:async v=>{const snap=await getDoc(doc(db,'videoStats',statsDocId(v.itemRef.fullPath)));return Math.max(0,Number(snap.data()?.views)||0);}
@@ -6331,7 +6503,8 @@ async function ensureSearchReadings() {
   await hybridSearchEngine.ensureReadings(location.href);
 }
 function isVideoSearchVisible(video) {
-  return !currentUserBlocks.includes(video.uploaderUid) &&
+  return isPublicVideo(video) &&
+    !currentUserBlocks.includes(video.uploaderUid) &&
     !currentUserNotInterested.includes(video.uploaderUid) &&
     !subMovieIsMuted(video.title, video.desc, video.uploaderName);
 }
@@ -6669,12 +6842,41 @@ function videoFromMetadata(itemRef,metadata){
  const cm=metadata.customMetadata||{};
  return {url:'',hlsUrl:cm.hlsSourceGeneration===String(metadata.generation)?trustedMediaUrl(cm.hlsUrl||'',firebaseConfig.storageBucket):'',
  title:cm.title||itemRef.name,itemRef,uploaderUid:cm.uploaderUid||null,uploaderName:cm.uploaderName||'ゲスト',thumbUrl:cm.thumbUrl||null,
- category:cm.category||'その他',desc:cm.desc||'',uploadedAt:metadata.timeCreated||'',originalCustomMetadata:cm,generation:String(metadata.generation||'')};
+ category:cm.category||'その他',desc:cm.desc||'',uploadedAt:metadata.timeCreated||'',visibility:normalizeVisibility(cm.visibility),originalCustomMetadata:cm,generation:String(metadata.generation||'')};
 }
 function videoFromCatalog(data){
  if(!validVideoPath(data.fullPath)||data.schemaVersion!==1)return null;
  const cm=data.publicMetadata&&typeof data.publicMetadata==='object'?data.publicMetadata:{};
- return videoFromMetadata(ref(storage,data.fullPath),{customMetadata:cm,generation:data.generation,timeCreated:data.uploadedAt});
+ return videoFromMetadata(ref(storage,data.fullPath),{customMetadata:{...cm,visibility:normalizeVisibility(data.visibility||cm.visibility)},generation:data.generation,timeCreated:data.uploadedAt});
+}
+async function loadOwnVideos(uid){
+ if(!isValidUid(uid)||auth.currentUser?.uid!==uid||auth.currentUser?.isAnonymous)return [];
+ const map=new Map();
+ try{
+  const snap=await getDocs(query(collection(db,'creatorVideoIndex',uid,'items'),orderBy('uploadedAt','desc')));
+  for(const d of snap.docs){
+   const item=videoFromCatalog(d.data());
+   if(item&&item.uploaderUid===uid)map.set(item.itemRef.fullPath,item);
+  }
+ }catch(error){
+  console.warn('本人用動画インデックスの読み取りをフォールバックします:',error.code||'network');
+ }
+ try{await ensureCompleteVideoCatalog();}catch{}
+ if(auth.currentUser?.uid!==uid)return [];
+ for(const v of allVideos){
+  if(v.uploaderUid===uid&&!map.has(v.itemRef.fullPath))map.set(v.itemRef.fullPath,v);
+ }
+ return [...map.values()].sort((a,b)=>(Date.parse(b.uploadedAt)||0)-(Date.parse(a.uploadedAt)||0));
+}
+function syncVideoInPublicList(video){
+ if(!video?.itemRef?.fullPath)return;
+ const id=video.itemRef.fullPath;
+ if(isPublicVideo(video)){
+  mergeVideoEntries([video]);
+ }else{
+  allVideos=allVideos.filter(v=>v.itemRef.fullPath!==id);
+ }
+ saveVideoListCache(allVideos);
 }
 function newVideoPager(){
  return new VideoPager({
@@ -6756,7 +6958,7 @@ function readVideoListCache() {
 
 function saveVideoListCache(videos) {
   try {
-    const data = videos.slice(0,48).map(({ itemRef, ...rest }) => ({
+    const data = videos.filter(isPublicVideo).slice(0,48).map(({ itemRef, ...rest }) => ({
       ...rest,
       fullPath: itemRef.fullPath
     }));
@@ -7601,7 +7803,7 @@ gridItem.addEventListener('click', event => {
       relatedVideosSidebar.replaceChildren();
       const heading = document.createElement('h3'); heading.className = 'related-heading'; heading.textContent = t("関連動画"); relatedVideosSidebar.appendChild(heading);
       const current = allVideos.find(v => v.itemRef.fullPath === excludePath);
-      const others = allVideos.filter(v => v.itemRef.fullPath !== excludePath && !currentUserNotInterested.includes(v.uploaderUid) && !currentUserBlocks.includes(v.uploaderUid)).sort((a, b) => Number(b.category === (current && current.category)) - Number(a.category === (current && current.category)));
+      const others = allVideos.filter(v => isPublicVideo(v) && v.itemRef.fullPath !== excludePath && !currentUserNotInterested.includes(v.uploaderUid) && !currentUserBlocks.includes(v.uploaderUid)).sort((a, b) => Number(b.category === (current && current.category)) - Number(a.category === (current && current.category)));
       others.slice(0, 12).forEach(v => {
         const item = document.createElement('div'); item.className = 'related-item';
         if (v.uploaderUid) item.dataset.uploaderUid = v.uploaderUid;
@@ -7751,6 +7953,24 @@ async function watchVideo(videoData, options = {}) {
   const t0 = Number.isFinite(options.startedAt) ? options.startedAt : performance.now();
   const source = options.source || 'click';
   const videoId = videoData.itemRef.fullPath;
+  const vis = normalizeVisibility(videoData);
+
+  if (vis === 'private') {
+    if (!authInitialized) {
+      await authReadyPromise;
+    }
+    const viewer = auth.currentUser;
+    const isOwner = Boolean(viewer && !viewer.isAnonymous && viewer.uid === videoData.uploaderUid);
+    if (!isOwner) {
+      showPrivateVideoGate(videoId, options.updateUrl !== false);
+      return;
+    }
+  }
+
+  hidePrivateVideoGate();
+  currentVideoVisibility = vis;
+  currentVideoOwnerUid = videoData.uploaderUid || '';
+  updateWatchVisibilityBadge(vis);
 
   creatorLab?.route("watch");creatorLab?.closeMenu();
   if (browseMini.active && videoId === currentVideoId) {
@@ -8095,7 +8315,7 @@ logoHome.addEventListener('click', returnToHomeList);
   if (options.updateUrl !== false) {
     window.history.pushState(null, '', window.location.pathname);
   }
-      document.body.classList.remove('watch-mode'); uploadModal.classList.remove('active'); createMenu.classList.remove('active');
+      document.body.classList.remove('watch-mode'); hidePrivateVideoGate(); uploadModal.classList.remove('active'); createMenu.classList.remove('active');
       watchScreen.style.display = 'none'; channelScreen.style.display = 'none'; homeScreen.style.display = 'block';
       const isStandardPiP = document.pictureInPictureElement === mainVideo; const isDocumentPiP = ('documentPictureInPicture' in window) && window.documentPictureInPicture.window;
       if (!isStandardPiP && !isDocumentPiP && !browseMini.active) {
@@ -10599,6 +10819,8 @@ mainVideo.addEventListener('emptied', () => {
       releaseUploadPreview(); selectedFile = null; fileInput.value = ''; thumbInput.value = '';
       videoTitleInput.value = ''; document.getElementById('uploadDescInput').value = '';
       previewFileName.textContent = ''; videoCategoryInput.selectedIndex = 0;
+      const visInput = document.getElementById('videoVisibilityInput');
+      if (visInput) visInput.value = 'public';
       fillVideoInteractionForm('upload');
       step1Area.style.display = 'flex'; step2Area.style.display = 'none';
       uploadStudio?.reset();
@@ -10631,6 +10853,7 @@ mainVideo.addEventListener('emptied', () => {
                 title: videoTitleInput.value.trim() || selectedFile.name,
                 desc: document.getElementById('uploadDescInput').value,
                 category: videoCategoryInput.value,
+                visibility: normalizeVisibility(document.getElementById('videoVisibilityInput')?.value),
                 uploaderUid: auth.currentUser.uid,
                 uploaderName: getNickname(),
                 ...videoInteractionMetadata(settings)
@@ -10682,6 +10905,7 @@ mainVideo.addEventListener('emptied', () => {
           title: videoTitleInput.value.trim() || uploadFile.name,
           desc: document.getElementById('uploadDescInput').value,
           category: videoCategoryInput.value,
+          visibility: normalizeVisibility(document.getElementById('videoVisibilityInput')?.value),
           uploaderUid: uploadUser.uid,
           uploaderName: getNickname(),
           ...videoInteractionMetadata(settings)
@@ -10757,6 +10981,7 @@ mainVideo.addEventListener('emptied', () => {
               title: uploadDetails.title,
               desc: uploadDetails.desc,
               category: uploadDetails.category,
+              visibility: uploadDetails.visibility,
               itemRef: uploadedRef,
               uploaderName: uploadDetails.uploaderName,
               uploaderUid: uploadUser.uid,
@@ -11515,14 +11740,17 @@ blockUserBtn.addEventListener('click', () => {
     if (manageVideoBtn) {
       manageVideoBtn.addEventListener('click', () => { document.body.classList.remove('watch-mode'); homeScreen.style.display = 'none'; channelScreen.style.display = 'none'; watchScreen.style.display = 'none'; manageScreen.style.display = 'block'; renderManageList(); });
     }
-    function renderManageList() {
+    async function renderManageList() {
+      if (!currentUser) return;
+      manageList.textContent = t("読み込み中…");
+      const myVideos = await loadOwnVideos(currentUser.uid);
       manageList.innerHTML = '';
-      const myVideos = allVideos.filter(v => v.uploaderUid === currentUser.uid);
       if (myVideos.length === 0) { manageList.innerHTML = `<p class="empty-list-msg">${th("アップロードした動画がありません。")}</p>`; return; }
       myVideos.forEach(v => {
         const item = document.createElement('div'); item.className = 'manage-list-item';
       const mediaHtml = thumbnailHtml(v, 'thumb');
-        item.innerHTML = `${mediaHtml}<div class="manage-list-info"><div class="manage-list-title">${escapeHtml(v.title)}</div><div class="manage-list-date">${th("カテゴリー:")} ${escapeHtml(t(v.category))}</div><div class="manage-list-actions"><button class="manage-btn edit-btn">${uiIconMarkup('edit')} ${th("編集")}</button><button class="manage-btn manage-btn-delete">${uiIconMarkup('trash')} ${th("削除")}</button></div></div>`;
+        const visLabel = normalizeVisibility(v) === 'unlisted' ? t("限定公開") : normalizeVisibility(v) === 'private' ? t("非公開") : t("公開");
+        item.innerHTML = `${mediaHtml}<div class="manage-list-info"><div class="manage-list-title">${escapeHtml(v.title)}</div><div class="manage-list-date">${th("カテゴリー:")} ${escapeHtml(t(v.category))} · ${escapeHtml(visLabel)}</div><div class="manage-list-actions"><button class="manage-btn edit-btn">${uiIconMarkup('edit')} ${th("編集")}</button><button class="manage-btn manage-btn-delete">${uiIconMarkup('trash')} ${th("削除")}</button></div></div>`;
         item.querySelector('.edit-btn').addEventListener('click', async () => {
           const request = ++editPolicyRequest;
           currentEditVideo = v;
@@ -11535,6 +11763,8 @@ blockUserBtn.addEventListener('click', () => {
           document.getElementById('editTitleInput').value = v.title;
           document.getElementById('editDescInput').value = v.desc || '';
           document.getElementById('editCategoryInput').value = v.category || 'エンタメ';
+          const editVis = document.getElementById('editVisibilityInput');
+          if (editVis) editVis.value = normalizeVisibility(v);
           document.getElementById('editThumbInput').value = '';
           modal.classList.add('active');
           try {
@@ -11542,6 +11772,8 @@ blockUserBtn.addEventListener('click', () => {
             if (request !== editPolicyRequest || currentEditVideo !== v ||
                 !modal.classList.contains('active')) return;
             v.originalCustomMetadata = metadata.customMetadata || {};
+            v.visibility = normalizeVisibility(v.originalCustomMetadata.visibility);
+            if (editVis) editVis.value = v.visibility;
             fillVideoInteractionForm('edit', v.originalCustomMetadata);
             editPolicyLoading = false;
             save.disabled = false;
@@ -11587,6 +11819,7 @@ blockUserBtn.addEventListener('click', () => {
           title: document.getElementById('editTitleInput').value,
           desc: document.getElementById('editDescInput').value,
           category: document.getElementById('editCategoryInput').value,
+          visibility: normalizeVisibility(document.getElementById('editVisibilityInput')?.value),
           ...videoInteractionMetadata(readVideoInteractionForm('edit'))
         };
         validateVideoMetadataSize(editDetails);
@@ -11613,16 +11846,26 @@ await uploadBytes(thumbRef, thumbFile, {
         const edited=await guardedWrite({action:'editVideo',videoId:editTarget.itemRef.fullPath,details:{...editDetails,thumbUrl:newThumbUrl}},saveEditBtn);
         Object.assign(newCustomMetadata,edited.customMetadata);
         editTarget.originalCustomMetadata = newCustomMetadata;
+        editTarget.title = newCustomMetadata.title || editTarget.title;
+        editTarget.desc = newCustomMetadata.desc || '';
+        editTarget.category = newCustomMetadata.category || editTarget.category;
+        editTarget.thumbUrl = newCustomMetadata.thumbUrl || '';
+        editTarget.visibility = normalizeVisibility(newCustomMetadata.visibility);
+        if (editTarget.visibility === 'private') { editTarget.hlsUrl = ''; editTarget.url = ''; }
+        syncVideoInPublicList(editTarget);
         if (currentVideoId === editTarget.itemRef.fullPath &&
             document.body.classList.contains('watch-mode')) {
+          currentVideoVisibility = editTarget.visibility;
+          updateWatchVisibilityBadge(editTarget.visibility);
           currentVideoPolicy = { ...parseVideoInteractionSettings(newCustomMetadata),
             videoId: currentVideoId, pending: false, unavailable: false };
           applyVideoInteractionSettings();
           loadComments();
           if (!mainVideo.paused) startDanmakuLoop();
         }
-        alert(t("変更を保存しました！")); document.getElementById('editVideoModal').classList.remove('active');
-        await loadVideoList(); renderManageList();
+        document.getElementById('editVideoModal').classList.remove('active');
+        showSiteToast(t("変更を保存しました！"));
+        await loadVideoList(); await renderManageList();
       } catch (error) { console.error(error); alert(error.message || t("保存に失敗しました。")); } finally { saveEditBtn.disabled = false; saveEditBtn.textContent = t("変更を保存"); }
     });
 
@@ -11656,11 +11899,34 @@ await uploadBytes(thumbRef, thumbFile, {
       }
       if(!target){
         if(!isCompactNativeHls())void loadHlsEngine().catch(()=>{});
-        try{const itemRef=ref(storage,videoId),metadata=await getMetadata(itemRef);target=videoFromMetadata(itemRef,metadata);target.freshMetadata=metadata;}
-        catch(error){if(request===directVideoRequest)console.warn('動画を読み込めませんでした:',error.code||'network');return;}
+        const itemRef=ref(storage,videoId);
+        let metadata=null;
+        try{
+          metadata=await getMetadata(itemRef);
+        }catch(error){
+          if((error?.code==='storage/unauthorized'||error?.code==='permission-denied')&&!authInitialized){
+            await authReadyPromise;
+            if(request!==directVideoRequest)return;
+            if(auth.currentUser&&!auth.currentUser.isAnonymous){
+              try{metadata=await getMetadata(itemRef);}catch(retryErr){error=retryErr;}
+            }
+          }
+          if(!metadata){
+            if(request!==directVideoRequest)return;
+            if(error?.code==='storage/unauthorized'||error?.code==='permission-denied'){
+              showPrivateVideoGate(videoId,false);
+              return;
+            }
+            console.warn('動画を読み込めませんでした:',error?.code||'network');
+            return;
+          }
+        }
+        target=videoFromMetadata(itemRef,metadata);
+        target.freshMetadata=metadata;
       }
       if(request!==directVideoRequest||new URLSearchParams(location.search).get('v')!==videoId)return;
-      mergeVideoEntries([target]);void watchVideo(target,{updateUrl:false,source:'url',startedAt});
+      if(isPublicVideo(target))mergeVideoEntries([target]);
+      void watchVideo(target,{updateUrl:false,source:'url',startedAt});
     }
     window.addEventListener('popstate', openVideoFromUrl);
 
@@ -13869,6 +14135,7 @@ async function renderTrendingVideos() {
 
     const ranked = rankVideoSearch(allVideos,keyword)
       .filter(v =>
+        isPublicVideo(v) &&
         !currentUserBlocks.includes(v.uploaderUid) &&
         !currentUserNotInterested.includes(v.uploaderUid)
       )
@@ -15632,10 +15899,12 @@ creatorLab=mountCreatorLab({
  login:()=>loginOpenBtn.click(),logout:()=>signOut(auth),
  switchAccount:async()=>{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});const result=await signInWithPopup(auth,provider),u=result.user,userRef=doc(db,'users',u.uid),snap=await getDoc(userRef);if(!snap.exists()){const p={channelName:u.displayName||'Googleユーザー',createdAt:serverTimestamp(),subscriberCount:0};await setDoc(userRef,p);setCachedProfile(u.uid,{channelName:p.channelName,avatarUrl:''});}else{setCachedProfile(u.uid,snap.data()||{});}},
  settings:kind=>{document.getElementById('mySettingsBtn').click();const panel=document.getElementById('mySettingsDialog');for(const detail of panel.querySelectorAll('.content-filter-settings > details'))detail.open=false;if(kind==='mute')panel.querySelector('.content-filter-settings > details').open=true;if(kind==='block')panel.querySelector('#blockedUsersDetails').open=true;},
- ownVideos:async()=>{const uid=auth.currentUser?.uid;await ensureCompleteVideoCatalog();if(auth.currentUser?.uid!==uid)return[];return [...allVideos].filter(v=>v.uploaderUid===uid).sort((a,b)=>(Date.parse(b.uploadedAt)||0)-(Date.parse(a.uploadedAt)||0));},
+ ownVideos:async()=>{const uid=auth.currentUser?.uid;return uid&&!auth.currentUser?.isAnonymous?loadOwnVideos(uid):[];},
  metrics:async v=>{const [stats,normal,danmaku]=await Promise.all([getDoc(doc(db,'videoStats',statsDocId(v.itemRef.fullPath))),getCountFromServer(query(collection(db,'comments'),where('videoId','==',v.itemRef.fullPath),where('type','==','normal'))),getCountFromServer(query(collection(db,'comments'),where('videoId','==',v.itemRef.fullPath),where('type','==','danmaku')))]);const s=stats.data()||{};return{views:Math.max(0,Number(s.views)||0),likes:Math.max(0,Number(s.likes)||0),dislikes:Math.max(0,Number(s.dislikes)||0),comments:normal.data().count,danmaku:danmaku.data().count};},
  metadata:v=>getMetadata(v.itemRef),
- saveBasics:async(v,details)=>{const uid=auth.currentUser?.uid;if(!uid||v.uploaderUid!==uid)throw Error(t("自分の動画だけ編集できます。"));validateVideoMetadataSize(details);const result=await guardedWrite({action:'editVideo',videoId:v.itemRef.fullPath,details},document.getElementById('creatorLabScreen'));if(auth.currentUser?.uid!==uid)throw Error(t("ログイン状態が変わりました。"));v.originalCustomMetadata=result.customMetadata;v.title=result.customMetadata.title||v.title;v.desc=result.customMetadata.desc||'';v.category=result.customMetadata.category||v.category;v.thumbUrl=result.customMetadata.thumbUrl||'';saveVideoListCache(allVideos);return result;},
+ setVisibility:async(v,nextVisibility)=>{const uid=auth.currentUser?.uid;if(!uid||v.uploaderUid!==uid)throw Error(t("自分の動画だけ編集できます。"));const vis=normalizeVisibility(nextVisibility);const result=await guardedWrite({action:'editVideo',videoId:v.itemRef.fullPath,details:{visibility:vis}},document.getElementById('creatorLabScreen'));if(auth.currentUser?.uid!==uid)throw Error(t("ログイン状態が変わりました。"));v.originalCustomMetadata=result.customMetadata||{...(v.originalCustomMetadata||{}),visibility:vis};v.visibility=normalizeVisibility(v.originalCustomMetadata.visibility);if(v.visibility==='private'){v.hlsUrl='';v.url='';}syncVideoInPublicList(v);if(currentVideoId===v.itemRef.fullPath&&document.body.classList.contains('watch-mode')){currentVideoVisibility=v.visibility;updateWatchVisibilityBadge(v.visibility);}return result;},
+ saveBasics:async(v,details)=>{const uid=auth.currentUser?.uid;if(!uid||v.uploaderUid!==uid)throw Error(t("自分の動画だけ編集できます。"));validateVideoMetadataSize(details);const result=await guardedWrite({action:'editVideo',videoId:v.itemRef.fullPath,details},document.getElementById('creatorLabScreen'));if(auth.currentUser?.uid!==uid)throw Error(t("ログイン状態が変わりました。"));v.originalCustomMetadata=result.customMetadata;v.title=result.customMetadata.title||v.title;v.desc=result.customMetadata.desc||'';v.category=result.customMetadata.category||v.category;v.thumbUrl=result.customMetadata.thumbUrl||'';v.visibility=normalizeVisibility(result.customMetadata.visibility);if(v.visibility==='private'){v.hlsUrl='';v.url='';}syncVideoInPublicList(v);if(currentVideoId===v.itemRef.fullPath&&document.body.classList.contains('watch-mode')){currentVideoVisibility=v.visibility;updateWatchVisibilityBadge(v.visibility);}return result;},
+ toast:msg=>showSiteToast(msg),
  uploadImage:uploadLabImage,
  deleteVideo:async v=>{const uid=auth.currentUser?.uid;if(v.uploaderUid!==uid)throw Error(t("自分の動画だけ削除できます。"));await guardedWrite({action:'deleteVideo',videoId:v.itemRef.fullPath},document.getElementById('creatorLabScreen'));if(auth.currentUser?.uid!==uid)throw Error(t("ログイン状態が変わりました。"));await fetchVideoEntries();await ensureCompleteVideoCatalog();allVideos=videoPager.values();saveVideoListCache(allVideos);},
  api:async payload=>{const uid=auth.currentUser?.uid;const {data}=await callCreatorLab(payload);if(auth.currentUser?.uid!==uid)throw Error(t("ログイン状態が変わりました。"));if(!data?.ok)throw Error(t("サーバーの応答を確認できませんでした。"));if(['saveChannel','saveVideoDetails'].includes(payload.op))labPublicCache.clear();return data;},

@@ -384,7 +384,7 @@ async function inspectPrivateUpload(name,generation) {
     if(!Number.isSafeInteger(ticket.size)||ticket.size<=0||ticket.size>MAX_VIDEO_BYTES)throw invalidUpload('動画は1本256GB以下にしてください。');
     // Copy metadata only after validation; never copy client-supplied download tokens or HLS URLs.
     const raw=metadata.metadata||{};
-    const allowed={};for(const key of ['title','desc','category','thumbUrl','mutedCommentWords','danmakuEnabled','commentsEnabled','dislikesEnabled'])if(raw[key]!==undefined)allowed[key]=raw[key];
+    const allowed={};for(const key of ['interactionSettingsVersion','title','desc','category','thumbUrl','mutedCommentWords','danmakuEnabled','commentsEnabled','dislikesEnabled','visibility'])if(raw[key]!==undefined)allowed[key]=raw[key];
     const details=cleanDetails(allowed,true);
     await validateThumbnail(bucket,ticket.uid,details.thumbUrl||'');
     directory=await mkdtemp(path.join(tmpdir(),'submovie-inspect-'));
@@ -421,7 +421,7 @@ async function inspectPrivateUpload(name,generation) {
     }
     const profile=await database.doc('users/'+ticket.uid).get();
     const author=String(profile.data()?.channelName||'ユーザー').slice(0,200);
-    const finalMetadata={...details,uploaderUid:ticket.uid,uploaderName:author,uploadTicketId:ticketId,
+    const finalMetadata={...details,visibility:details.visibility||'public',uploaderUid:ticket.uid,uploaderName:author,uploadTicketId:ticketId,
       uploadValidation:'ready',validatedDuration:String(info.duration),validatedPolicyVersion:String(POLICY_VERSION),firebaseStorageDownloadTokens:randomUUID()};
     const current=await ticketRef.get();
     if(!current.exists||!current.data().active||current.data().validationLease!==lease)return 'cancelled';

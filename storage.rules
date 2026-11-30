@@ -16,9 +16,17 @@ service firebase.storage {
     match /video-uploads/{userId}/{fileName} {
       allow read, write: if false;
     }
-    // Existing public videos remain readable. Browsers can never replace their bytes.
+    // Public & unlisted videos are readable by direct path only; private videos are readable only by their owner.
+    // Listing videos/ directly is disabled to prevent enumerating unlisted/private video paths.
     match /videos/{filePath=**} {
-      allow read: if true;
+      allow get: if resource != null
+        && (
+          resource.metadata == null
+          || !('visibility' in resource.metadata)
+          || resource.metadata.visibility != 'private'
+          || (signedIn() && ('uploaderUid' in resource.metadata) && resource.metadata.uploaderUid == request.auth.uid)
+        );
+      allow list: if false;
       allow create, update, delete: if false;
     }
     match /thumbnails/{filePath=**} {
@@ -45,7 +53,8 @@ service firebase.storage {
         && resource.metadata.uploaderUid == userId;
     }
     match /hls/{filePath=**} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if false;
       allow write: if false;
     }
     match /thumbnail-jobs/{filePath=**} {

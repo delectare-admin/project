@@ -58,7 +58,9 @@ export function mountUploadStudio({chooseFile,isSending,validateDetails}) {
     addReview(copy('サムネイル','Thumbnail'),thumbInput.files?.length?thumbInput.files[0].name:copy('動画から自動生成','Generated from the video'));
     const on=copy('オン','On'),off=copy('オフ','Off');
     addReview(copy('コメント・弾幕','Comments and danmaku'),[[copy('コメント','Comments'),'uploadCommentsEnabled'],[copy('弾幕','Danmaku'),'uploadDanmakuEnabled'],[copy('低評価','Dislikes'),'uploadDislikesEnabled']].map(([label,id])=>label+': '+(q('#'+id).checked?on:off)).join(' · '));
-    addReview(copy('公開方法','Visibility'),copy('確認完了後に公開','Public after validation'));
+    const visVal=q('#videoVisibilityInput')?.value||'public';
+    const visText=visVal==='unlisted'?copy('限定公開（リンクを知っている人のみ視聴可）','Unlisted (anyone with the link)'):visVal==='private'?copy('非公開（自分のみ視聴可）','Private (only you)'):copy('公開（確認完了後に公開）','Public after validation');
+    addReview(copy('公開設定','Visibility'),visText);
   }
   function setView(value){
     view=value;modal.dataset.uploadStep=String(value);layout.hidden=value!==1;review.hidden=value!==2;
