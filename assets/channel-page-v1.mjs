@@ -31,7 +31,7 @@ export function mountChannelPage(a){
  const user=()=>a.user();
  function closeAbout(){if(dialog){dialog.close();dialog=null;}}
  function clearCount(){stopCount?.();stopCount=null;}
- function image(url,alt,css){const value=safeChannelUrl(url);if(!value)return null;const img=el('img',css);img.alt=alt;img.decoding='async';img.referrerPolicy='no-referrer';img.src=value;return img;}
+ function image(url,alt,css){const value=safeChannelUrl(url);if(!value)return null;const img=el('img',css);img.alt=alt;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.src=value;return img;}
  function setIdentity(){
   const channelName=str(profile.channelName,120)||str(videos[0]?.uploaderName,120)||text('チャンネル','Channel');name.textContent=channelName;
   const fallback=channelName.normalize('NFKC').toLowerCase().replace(/\s/g,'');handle.textContent=str(presentation.handle,40).replace(/^@/,'')||fallback;

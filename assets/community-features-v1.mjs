@@ -10,7 +10,7 @@ function avatar(profile, css = 'community-avatar') {
   const node = el('span', css, (profile.channelName || 'ユーザー').slice(0, 1));
   const url = safeHttps(profile.avatarUrl);
   if (url) {
-    const image = el('img'); image.src = url; image.alt = ''; image.loading = 'lazy';
+    const image = el('img'); image.src = url; image.alt = ''; image.width = 24; image.height = 24; image.loading = 'lazy'; image.decoding = 'async';
     image.referrerPolicy = 'no-referrer'; image.addEventListener('error', () => image.remove(), {once: true});
     node.append(image);
   }

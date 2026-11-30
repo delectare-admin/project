@@ -1,7 +1,7 @@
 // Notification panel v1: safe DOM rendering, YouTube-like PC positioning,
 // 3-column notification items, in-panel comment viewer, and direct SPA navigation.
 
-const LOGO_FALLBACK_URL = './logo.png';
+const LOGO_FALLBACK_URL = './assets/favicon-yu.png';
 const META_CACHE_TTL_MS = 60 * 1000;
 const MAX_CONCURRENT_META_FETCHES = 4;
 const MAX_PANEL_COMMENTS = 80;
@@ -484,6 +484,8 @@ export function mountNotificationPanel(deps) {
     if (safeUrl) {
       const img = document.createElement('img');
       img.alt = '';
+      img.width = 40;
+      img.height = 40;
       img.loading = 'lazy';
       img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
@@ -533,6 +535,8 @@ export function mountNotificationPanel(deps) {
     }
     const img = document.createElement('img');
     img.alt = '';
+    img.width = 86;
+    img.height = 48;
     img.loading = 'lazy';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
@@ -701,8 +705,12 @@ export function mountNotificationPanel(deps) {
         void getHomeProfile(authorUid)
           .then(profile => {
             if (token !== detailEpoch || !avatar.isConnected) return;
+            const latestName = typeof profile?.channelName === 'string' && profile.channelName.trim()
+              ? profile.channelName.trim()
+              : '';
+            if (latestName && authorEl.isConnected) authorEl.textContent = latestName;
             const url = safeImageUrl(profile?.avatarUrl || '');
-            if (url) applyAvatarImage(avatar, url, initial);
+            if (url) applyAvatarImage(avatar, url, latestName ? ([...latestName][0] || initial).toUpperCase() : initial);
           })
           .catch(() => {
             // Keep initial fallback

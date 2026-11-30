@@ -5,7 +5,7 @@
   <!-- セキュリティ設定：scriptの本文を変更した場合は、script-srcのsha256ハッシュも再計算してください。
        HTMLだけで設定できないX-Frame-Options等の代わりに、無効なmetaタグは追加していません。 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-Kuja9rADPxy1781Ub8zUpjLswKqpqfzJTFmPdTVK1DI=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
+    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-UM2CCSD32kcdZ6OCzGyp5jJa33XY7gu287LwNmkVVqc=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
     script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' https: data: blob:;
@@ -23,8 +23,27 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title data-ui-copy="サブ・ムービー｜弾幕コメントで楽しむ動画共有サイト">サブ・ムービー｜弾幕コメントで楽しむ動画共有サイト</title>
-<meta name="description" content="サブ・ムービーは、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。音楽、アニメ、ゲームなどの動画を探し、コメントで交流できます。">
+  <title data-ui-copy="ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト">ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト</title>
+  <meta name="description" content="ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。音楽、アニメ、ゲームなどの動画を探し、コメントで交流できます。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ゆるゆる動画">
+  <meta property="og:title" content="ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト">
+  <meta property="og:description" content="ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。音楽、アニメ、ゲームなどの動画を探し、コメントで交流できます。">
+  <meta property="og:image" content="assets/logo-yuruyuru.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト">
+  <meta name="twitter:description" content="ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。">
+  <link rel="icon" type="image/png" href="assets/favicon-yu.png?v=1">
+  <link rel="apple-touch-icon" href="assets/favicon-yu.png?v=1">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "ゆるゆる動画",
+      "alternateName": "Yuruyuru Video",
+      "description": "ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。"
+    }
+  </script>
   <link rel="preconnect" href="https://asia-northeast1-testo-movie-site.cloudfunctions.net" crossorigin>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
@@ -35,8 +54,8 @@
   <style>
     body { margin: 0; font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f9f9f9; color: #0f0f0f; }
     header { display: flex; justify-content: space-between; align-items: center; padding: 0 24px; height: 64px; box-sizing: border-box; background-color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;}
-    .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
-    .logo-img { height: 28px; width: auto; object-fit: contain; }
+    .logo { display: flex; align-items: center; gap: 0; font-size: 20px; font-weight: bold; cursor: pointer; flex-shrink: 0; height: 42px; }
+    .logo-img { height: 40px; width: auto; max-width: 168px; object-fit: contain; display: block; border-radius: 6px; }
     .header-search-bar { display: flex; flex: 1; max-width: 600px; margin: 0 24px; position: relative; }
     .header-search-bar input { flex: 1; padding: 10px 20px; border: 1px solid #ccc; border-right: none; border-radius: 20px 0 0 20px; font-size: 16px; outline: none; }
     .header-search-bar input:focus { border: 1px solid #065fd4; }
@@ -673,9 +692,12 @@
   }
 
   header .logo-img {
-    width: 32px;
-    height: 28px;
+    width: auto;
+    height: 32px;
+    max-width: 136px;
     object-fit: contain;
+    display: block;
+    border-radius: 6px;
   }
 
   header .header-actions {
@@ -3792,7 +3814,217 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
 :root .subscription-channel:hover,
 :root #subscriptionOpenChannel:hover {background:#383838 !important;}
 :root #subscriptionChannelStatus {color:#aaa !important;}
+:root .avatar-crop-dialog {background:#16181c !important; color:#f1f1f1 !important;}
+:root .avatar-crop-header {border-bottom-color:#2f3336 !important;}
+:root .avatar-crop-footer {border-top-color:#2f3336 !important;}
+:root .avatar-crop-hint {color:#aaa !important;}
+:root .avatar-crop-zoom-btn {color:#f1f1f1 !important; background:#272727 !important;}
+:root .avatar-crop-zoom-btn:hover {background:#383838 !important;}
+:root .avatar-crop-apply-btn {background:#f1f1f1 !important; color:#0f0f0f !important;}
+:root #siteToast {background:#f1f1f1 !important; color:#0f0f0f !important;}
 }
+}
+
+/* ===== プロフィール写真トリミングモーダル & トースト & コメントアバター ===== */
+.comment-avatar { overflow: hidden; position: relative; }
+.comment-avatar > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+#uploaderAvatar { overflow: hidden; }
+#uploaderAvatar > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+#userProfileAvatar { overflow: hidden; }
+#userProfileAvatar > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.avatar-crop-overlay { z-index: 1200; }
+.avatar-crop-dialog {
+  width: min(440px, calc(100vw - 24px));
+  max-width: 440px;
+  height: auto;
+  max-height: calc(100dvh - 32px);
+  border-radius: 16px;
+  background: #fff;
+  color: #0f0f0f;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.32);
+}
+.avatar-crop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.avatar-crop-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.avatar-crop-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.avatar-crop-apply-btn {
+  background: #0f0f0f;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.avatar-crop-apply-btn:hover { opacity: 0.9; }
+.avatar-crop-apply-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.avatar-crop-body {
+  padding: 18px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: #0f1419;
+}
+.avatar-crop-stage {
+  position: relative;
+  width: min(320px, calc(100vw - 56px));
+  aspect-ratio: 1 / 1;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.avatar-crop-stage.is-dragging { cursor: grabbing; }
+#avatarCropCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.avatar-crop-frame {
+  position: absolute;
+  inset: 8%;
+  border: 2px solid #1d9bf0;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.56);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.avatar-crop-circle-guide {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.avatar-crop-footer {
+  padding: 14px 18px 18px;
+  border-top: 1px solid #e5e5e5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.avatar-crop-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar-crop-zoom-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #f2f2f2;
+  color: #0f0f0f;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.avatar-crop-zoom-btn:hover { background: #e5e5e5; }
+#avatarCropZoom {
+  flex: 1;
+  accent-color: #1d9bf0;
+  cursor: pointer;
+  margin: 0;
+}
+.avatar-crop-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #606060;
+  text-align: center;
+}
+#siteToast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  background: rgba(15, 15, 15, 0.92);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+#siteToast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (max-width: 768px) {
+  #siteToast { bottom: 72px; }
+}
+
+/* ===== 描画コスト削減（画面外要素のレンダリングスキップ） ===== */
+.grid-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+.related-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 102px;
+}
+.comment-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+.manage-list-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 124px;
+}
+.my-video-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 156px 140px;
+}
+@media (max-width: 768px) {
+  .grid-item {
+    contain-intrinsic-size: auto 290px;
+  }
+}
+#homeScreen.pc-search-results .grid-item {
+  contain-intrinsic-size: auto 190px;
+}
+/* ドロップダウン・三点メニュー・返信操作中はクリップやfixed座標ズレを防ぐため解除 */
+.grid-item:has(.grid-dropdown.active),
+.related-item:has(.grid-dropdown.active),
+.comment-item:has(.comment-more[open]),
+.comment-item:focus-within {
+  content-visibility: visible;
 }
 
 </style>
@@ -3839,8 +4071,8 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
 <body>
 
   <header>
-    <div class="logo" id="logoHome">
-      <img src="logo.png" alt="ロゴ" class="logo-img" data-ui-alt="ロゴ"><span data-ui-copy="サブ・ムービー">サブ・ムービー</span></div>
+    <div class="logo" id="logoHome" aria-label="ゆるゆる動画 ホーム" data-ui-aria-label="ゆるゆる動画 ホーム">
+      <img src="assets/logo-yuruyuru.jpg" alt="ゆるゆる動画" class="logo-img" width="160" height="40" decoding="async" fetchpriority="high" data-ui-alt="ゆるゆる動画"></div>
     <div class="header-search-bar">
       <input type="text" id="searchInput" placeholder="検索..." data-ui-placeholder="検索...">
       <button id="searchBtn" type="button" aria-label="検索" data-ui-aria-label="検索"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="site-ui-icon" data-ui-icon="search"><path d="M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Zm-2.5 6 5 5"></path></svg></button>
@@ -4264,7 +4496,7 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
           <label style="text-align:left; display:block;"><span data-ui-copy="プロフィール写真">プロフィール写真</span></label>
           <div style="display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:10px;">
             <div id="customizeAvatarPreview" style="width:100px; height:100px; border-radius:50%; background-color:#ccc; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:36px;"></div>
-          <input type="file" id="avatarFileInput" accept="image/*,.gif" style="display:none;">
+          <input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
             <button type="button" id="changeAvatarBtn" class="create-btn"><span data-ui-copy="写真を変更">写真を変更</span></button>
           </div>
         </div>
@@ -4274,6 +4506,38 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
       </div>
     </div>
   </div>
+
+  <!-- プロフィール写真トリミングモーダル（X/Twitter風） -->
+  <div id="avatarCropModal" class="modal-overlay avatar-crop-overlay" role="dialog" aria-modal="true" aria-labelledby="avatarCropTitle">
+    <div class="avatar-crop-dialog">
+      <div class="avatar-crop-header">
+        <div class="avatar-crop-header-left">
+          <button type="button" id="avatarCropCancelBtn" class="close-btn" aria-label="閉じる" data-ui-aria-label="閉じる"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="site-ui-icon" data-ui-icon="close"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>
+          <h2 id="avatarCropTitle"><span data-ui-copy="メディアを編集">メディアを編集</span></h2>
+        </div>
+        <button type="button" id="avatarCropApplyBtn" class="avatar-crop-apply-btn"><span data-ui-copy="適用">適用</span></button>
+      </div>
+      <div class="avatar-crop-body">
+        <div class="avatar-crop-stage" id="avatarCropStage">
+          <canvas id="avatarCropCanvas"></canvas>
+          <div class="avatar-crop-frame" aria-hidden="true">
+            <div class="avatar-crop-circle-guide"></div>
+          </div>
+        </div>
+      </div>
+      <div class="avatar-crop-footer">
+        <div class="avatar-crop-zoom-row">
+          <button type="button" id="avatarCropZoomOutBtn" class="avatar-crop-zoom-btn" aria-label="縮小" data-ui-aria-label="縮小">−</button>
+          <input type="range" id="avatarCropZoom" min="1" max="3" step="0.01" value="1" aria-label="拡大・縮小" data-ui-aria-label="拡大・縮小">
+          <button type="button" id="avatarCropZoomInBtn" class="avatar-crop-zoom-btn" aria-label="拡大" data-ui-aria-label="拡大">＋</button>
+        </div>
+        <p class="avatar-crop-hint"><span data-ui-copy="ドラッグで位置を調整・スライダーで拡大縮小">ドラッグで位置を調整・スライダーで拡大縮小</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 控えめな通知トースト -->
+  <div id="siteToast" role="status" aria-live="polite"></div>
 
   <aside id="browseMiniPlayer" aria-label="ホーム閲覧用ミニプレーヤー" hidden data-ui-aria-label="ホーム閲覧用ミニプレーヤー">
     <div id="browseMiniStage">
@@ -4298,18 +4562,41 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
 
   <script type="module">import {t,th,locale,compactCount,mountLanguageSettings} from './assets/site-language-v1.mjs?v=20261024-1';
 
-    import {mountChannelPage} from './assets/channel-page-v1.mjs?v=20261026-1';
     import {createCardMenuManager} from './assets/card-menu-v1.mjs?v=20261121-1';
     import {mountNotificationPanel} from './assets/notification-panel-v1.mjs?v=20261124-1';
     let channelPage=null;
-    import {mountMutedWordList,mountUploadStudio} from './assets/upload-settings-v1.mjs?v=20261026-1';
+    let channelPagePromise=null;
+    let uploadSettingsModulePromise=null;
+    function loadUploadSettingsModule(){
+      if(!uploadSettingsModulePromise){
+        uploadSettingsModulePromise=import('./assets/upload-settings-v1.mjs?v=20261026-1');
+      }
+      return uploadSettingsModulePromise;
+    }
+    let desktopFullscreenPromise=null;
+    function ensureDesktopFullscreen(){
+      if(desktopFullscreenPromise||!matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)').matches)return desktopFullscreenPromise;
+      desktopFullscreenPromise=import('./assets/desktop-fullscreen-v1.mjs?v=20261024-language1')
+        .then(({mountDesktopFullscreen})=>{mountDesktopFullscreen();})
+        .catch(err=>{desktopFullscreenPromise=null;console.warn('全画面UIの初期化を延期:',err);});
+      return desktopFullscreenPromise;
+    }
+    let languageSettingsMounted=false;
+    function ensureLanguageSettingsMounted(){
+      if(languageSettingsMounted)return;
+      languageSettingsMounted=true;
+      mountLanguageSettings();
+    }
+    function scheduleIdleTask(fn,timeout=2000){
+      if('requestIdleCallback' in window){window.requestIdleCallback(()=>fn(),{timeout});}
+      else{setTimeout(fn,300);}
+    }
     import {createUiIcon,setUiIcon,uiIconMarkup} from "./assets/ui-icons-v1.mjs?v=20261022";
     import {createRatingFeedback} from "./assets/interaction-feedback-v1.mjs?v=20261022-1";
     import {mountCreatorLab} from "./assets/creator-lab-v1.mjs?v=20261024-language1";
     import {recommendationOrder} from "./assets/creator-lab-model-v1.mjs?v=20261024-language1";
     import {mountWatchProgress,followingOrder} from "./assets/watch-progress-v1.mjs?v=20261024-language1";
     import {mountCommunityFeatures} from "./assets/community-features-v1.mjs?v=20261024-language1";
-    import {mountDesktopFullscreen} from "./assets/desktop-fullscreen-v1.mjs?v=20261024-language1";
     let creatorLab=null;
     let watchProgress=null,communityFeatures=null;
     let followingFeedSeed=Math.floor(Math.random()*4294967296);
@@ -4666,16 +4953,74 @@ function forgetVideoGrant(file) {
 }
     const googleProvider = new GoogleAuthProvider();
 
-   function safeAvatarBackground(value) {
-  if (typeof value !== 'string' || !value.trim()) return 'none';
+   function safeAvatarUrl(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 4096 || /[\u0000-\u001f\u007f]/.test(trimmed)) return '';
   try {
-    const url = new URL(value, window.location.href);
-    if (url.protocol !== 'https:' && url.protocol !== 'blob:') return 'none';
+    const url = new URL(trimmed);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+    if (url.username || url.password) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
+   function safeAvatarBackground(value) {
+  if (typeof value !== 'string') return 'none';
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 4096 || /[\u0000-\u001f\u007f]/.test(trimmed)) return 'none';
+  try {
+    const url = new URL(trimmed, window.location.href);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:' && url.protocol !== 'blob:') return 'none';
     if (url.username || url.password) return 'none';
     return 'url(' + JSON.stringify(url.href) + ')';
   } catch {
     return 'none';
   }
+}
+
+let avatarRenderCounter = 0;
+function applyAvatarElement(el, rawUrl, fallbackName = 'ゲ', { eager = false, size = 40 } = {}) {
+  if (!el) return;
+  const token = String(++avatarRenderCounter);
+  el.dataset.avatarToken = token;
+  el.style.backgroundImage = 'none';
+  const initial = (typeof fallbackName === 'string' && fallbackName.trim())
+    ? fallbackName.trim().charAt(0).toUpperCase()
+    : 'ゲ';
+  const safeUrl = safeAvatarUrl(rawUrl);
+  if (!safeUrl) {
+    el.replaceChildren(document.createTextNode(initial));
+    return;
+  }
+  const img = document.createElement('img');
+  img.alt = '';
+  img.width = size;
+  img.height = size;
+  img.loading = eager ? 'eager' : 'lazy';
+  img.decoding = 'async';
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => {
+    if (el.dataset.avatarToken === token) {
+      el.replaceChildren(document.createTextNode(initial));
+    }
+  }, { once: true });
+  img.src = safeUrl;
+  el.replaceChildren(img);
+}
+
+let siteToastTimer = 0;
+function showSiteToast(message, durationMs = 2600) {
+  const el = document.getElementById('siteToast');
+  if (!el) return;
+  clearTimeout(siteToastTimer);
+  el.textContent = String(message ?? '');
+  el.classList.add('visible');
+  siteToastTimer = setTimeout(() => {
+    el.classList.remove('visible');
+  }, durationMs);
 }
 
    function escapeHtml(value) {
@@ -5371,12 +5716,7 @@ async function loadVideoInteractionSettings(videoData) {
       updateAvatarLetter();
     });
     function updateAvatarLetter() {
-      const name = getNickname();
-      if (currentUser && currentUser.avatarUrl) {
-        commentAvatar.style.backgroundImage = `url(${currentUser.avatarUrl})`; commentAvatar.textContent = '';
-      } else {
-        commentAvatar.style.backgroundImage = 'none'; commentAvatar.textContent = name.charAt(0).toUpperCase();
-      }
+      applyAvatarElement(commentAvatar, currentUser?.avatarUrl, getNickname());
     }
     function getNickname() {return currentUser?.channelName || 'ゲスト';}
     function getAuthorUid() { return currentUser ? currentUser.uid : null; }
@@ -5643,6 +5983,8 @@ async function secureAuthChanged(user) {
 
       channelName = profile.channelName || user.displayName || channelName;
       avatarUrl = profile.avatarUrl || '';
+      // ログイン直後に単一キャッシュへ即時反映し、同時読み込みの重複を防止
+      setCachedProfile(user.uid, { ...profile, channelName, avatarUrl });
 
       currentUserBlocks = privateData.blockedUids;
       currentUserNotInterested = privateData.notInterestedUids;
@@ -5677,20 +6019,14 @@ async function secureAuthChanged(user) {
     ) return;
 
     currentUser = { uid: user.uid, channelName, avatarUrl };
+    setCachedProfile(user.uid, { channelName, avatarUrl });
     document.dispatchEvent(new Event('submovie-account-ready'));
 
     loginOpenBtn.style.display = 'none';
     userInfo.style.display = 'flex';
     channelNameDisplay.textContent = channelName;
 
-    if (avatarUrl) {
-      userProfileAvatar.style.backgroundImage = `url(${avatarUrl})`;
-      userProfileAvatar.style.backgroundSize = 'cover';
-      userProfileAvatar.textContent = '';
-    } else {
-      userProfileAvatar.style.backgroundImage = 'none';
-      userProfileAvatar.textContent = channelName.charAt(0).toUpperCase();
-    }
+    applyAvatarElement(userProfileAvatar, avatarUrl, channelName, { eager: true, size: 32 });
 
     nicknameArea.style.display = 'none';
     channelBadge.style.display = 'block';
@@ -5703,6 +6039,7 @@ async function secureAuthChanged(user) {
   }
 
   updateAvatarLetter();
+  refreshCommentProfiles();
   if (document.body.classList.contains('watch-mode') && currentVideoId) {
     const activeUploaderUid = uploaderNameEl.dataset.uid || '';
     blockUserBtn.style.display = (currentUser && activeUploaderUid && currentUser.uid !== activeUploaderUid) ? 'block' : 'none';
@@ -5813,21 +6150,27 @@ async function secureSubscribe() {
       document.body.classList.remove('watch-mode');
       homeScreen.style.display='none';watchScreen.style.display='none';manageScreen.style.display='none';channelScreen.style.display='block';
       if(!channelPage){
-        const cardObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;cardObserver.unobserve(entry.target);const video=homeCardData.get(entry.target);if(video)void fillHomeCard(entry.target,video);}},{rootMargin:'100px'});
-        channelPage=mountChannelPage({
-          user:()=>{const u=auth.currentUser;return u&&!u.isAnonymous?{uid:u.uid}:null;},
-          onAuth:fn=>onAuthStateChanged(auth,fn),login:()=>loginOpenBtn.click(),
-          loadVideos:async()=>{await ensureCompleteVideoCatalog();return [...allVideos];},cachedVideos:()=>[...allVideos],
-          profile:async channel=>(await getDoc(doc(db,'users',channel))).data()||{},
-          presentation:channel=>labPublicRequest({kind:'channel',uid:channel}),
-          observeCount:(channel,element)=>{displaySubscriberCount(channel,element,false);return()=>{subscriberCountListeners.get(element)?.();subscriberCountListeners.delete(element);};},
-          readSubscription:async channel=>{const u=auth.currentUser;if(!u||u.isAnonymous)return false;const snap=await getDoc(doc(db,'userPrivate',u.uid,'subscriptions',channel));if(auth.currentUser?.uid!==u.uid)throw Error(t("ログイン状態が変わりました。"));return snap.exists()&&snap.data().active===true;},
-          subscribe:async(channel,desired)=>{const u=auth.currentUser;const result=await setChannelSubscription(u,channel,desired);if(auth.currentUser?.uid!==u?.uid)throw Error(t("ログイン状態が変わりました。"));currentUserSubscriptions=currentUserSubscriptions.filter(value=>value!==channel);if(result.active)currentUserSubscriptions.push(channel);syncSubscriptionStrip();return result;},
-          visible:v=>!currentUserBlocks.includes(v.uploaderUid)&&!subMovieIsMuted(v.title,v.desc,v.uploaderName),
-          renderVideos:(list,container)=>{cardObserver.disconnect();renderGrid(list,container);[...container.querySelectorAll('.grid-item')].forEach((card,index)=>decorateHomeCard(card,list[index],cardObserver));},
-          clearCards:()=>cardObserver.disconnect(),openVideo:v=>watchVideo(v),
-          views:async v=>{const snap=await getDoc(doc(db,'videoStats',statsDocId(v.itemRef.fullPath)));return Math.max(0,Number(snap.data()?.views)||0);}
-        });
+        if(!channelPagePromise){
+          channelPagePromise=import('./assets/channel-page-v1.mjs?v=20261026-1').then(({mountChannelPage})=>{
+            const cardObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;cardObserver.unobserve(entry.target);const video=homeCardData.get(entry.target);if(video)void fillHomeCard(entry.target,video);}},{rootMargin:'100px'});
+            channelPage=mountChannelPage({
+              user:()=>{const u=auth.currentUser;return u&&!u.isAnonymous?{uid:u.uid}:null;},
+              onAuth:fn=>onAuthStateChanged(auth,fn),login:()=>loginOpenBtn.click(),
+              loadVideos:async()=>{await ensureCompleteVideoCatalog();return [...allVideos];},cachedVideos:()=>[...allVideos],
+              profile:async channel=>await getHomeProfile(channel),
+              presentation:channel=>labPublicRequest({kind:'channel',uid:channel}),
+              observeCount:(channel,element)=>{displaySubscriberCount(channel,element,false);return()=>{subscriberCountListeners.get(element)?.();subscriberCountListeners.delete(element);};},
+              readSubscription:async channel=>{const u=auth.currentUser;if(!u||u.isAnonymous)return false;const snap=await getDoc(doc(db,'userPrivate',u.uid,'subscriptions',channel));if(auth.currentUser?.uid!==u.uid)throw Error(t("ログイン状態が変わりました。"));return snap.exists()&&snap.data().active===true;},
+              subscribe:async(channel,desired)=>{const u=auth.currentUser;const result=await setChannelSubscription(u,channel,desired);if(auth.currentUser?.uid!==u?.uid)throw Error(t("ログイン状態が変わりました。"));currentUserSubscriptions=currentUserSubscriptions.filter(value=>value!==channel);if(result.active)currentUserSubscriptions.push(channel);syncSubscriptionStrip();return result;},
+              visible:v=>!currentUserBlocks.includes(v.uploaderUid)&&!subMovieIsMuted(v.title,v.desc,v.uploaderName),
+              renderVideos:(list,container)=>{cardObserver.disconnect();renderGrid(list,container);[...container.querySelectorAll('.grid-item')].forEach((card,index)=>decorateHomeCard(card,list[index],cardObserver));},
+              clearCards:()=>cardObserver.disconnect(),openVideo:v=>watchVideo(v),
+              views:async v=>{const snap=await getDoc(doc(db,'videoStats',statsDocId(v.itemRef.fullPath)));return Math.max(0,Number(snap.data()?.views)||0);}
+            });
+            return channelPage;
+          }).catch(err=>{channelPagePromise=null;throw err;});
+        }
+        await channelPagePromise;
       }
       window.scrollTo({top:0,behavior:'smooth'});
       await channelPage.open(uid);
@@ -5889,11 +6232,15 @@ async function secureSubscribe() {
       try {
         const result = await signInWithPopup(auth, googleProvider); const user = result.user; const userRef = doc(db, 'users', user.uid); const snap = await getDoc(userRef);
         if (!snap.exists()) {
-  await setDoc(userRef, {
+  const initialProfile = {
     channelName: user.displayName || 'Googleユーザー',
     createdAt: serverTimestamp(),
     subscriberCount: 0
-  });
+  };
+  await setDoc(userRef, initialProfile);
+  setCachedProfile(user.uid, { channelName: initialProfile.channelName, avatarUrl: '' });
+} else {
+  setCachedProfile(user.uid, snap.data() || {});
 }
 
         authModal.classList.remove('active');
@@ -6162,6 +6509,8 @@ function syncSubscriptionStrip() {
             if (['https:', 'http:'].includes(url.protocol)) {
               const image = document.createElement('img');
               image.alt = '';
+              image.width = 64;
+              image.height = 64;
               image.loading = 'lazy';
               image.decoding = 'async';
               image.addEventListener('error', () => image.remove(), { once: true });
@@ -6303,6 +6652,7 @@ async function refreshPendingThumbnails() {
       document.querySelectorAll('[data-pending-thumbnail]').forEach(node => {
         if (node.dataset.pendingThumbnail!==fullPath) return;
         const img=document.createElement('img'); img.src=thumbUrl; img.alt='';
+        img.width=320; img.height=180;
         img.className=node.className; img.loading='lazy'; img.decoding='async'; node.replaceWith(img);
       });
     } catch (error) { console.warn('サムネイルの確認を次回に延期しました:',error.code || 'network'); }
@@ -6707,7 +7057,7 @@ async function loadVideoList(prefetched = null) {
       const node=document.createElement(v.thumbUrl ? 'img' : 'div');
       node.className=className;
       if (v.thumbUrl) {
-        node.src=v.thumbUrl; node.alt=''; node.loading='lazy'; node.decoding='async';
+        node.src=v.thumbUrl; node.alt=''; node.width=320; node.height=180; node.loading='lazy'; node.decoding='async';
       } else {
         node.dataset.pendingThumbnail=v.itemRef.fullPath;
         node.style.cssText='display:grid;place-items:center;background:#eee;color:#666';
@@ -6733,28 +7083,107 @@ const homeCardObserver = new IntersectionObserver(entries => {
   }
 }, { rootMargin: '100px' });
 
-function getHomeProfile(uid) {
+// users/{uid} 単一インメモリキャッシュ（TTL 5分 + 同時重複リクエストPromise共有）
+const PROFILE_CACHE_TTL_MS = 5 * 60 * 1000;
+const PROFILE_CACHE_MAX_SIZE = 500;
+
+function isValidUid(uid) {
+  return typeof uid === 'string' && uid.length > 0 && uid.length <= 128 && !uid.includes('/') && uid !== 'null' && uid !== 'undefined';
+}
+
+function setCachedProfile(uid, profilePatch) {
+  if (!isValidUid(uid) || !profilePatch || typeof profilePatch !== 'object') return;
+  const prev = homeProfileCache.get(uid)?.data || {};
+  const merged = { ...prev, ...profilePatch };
+  if (homeProfileCache.size >= PROFILE_CACHE_MAX_SIZE && !homeProfileCache.has(uid)) {
+    homeProfileCache.delete(homeProfileCache.keys().next().value);
+  }
+  homeProfileCache.set(uid, {
+    time: Date.now(),
+    data: merged,
+    inFlight: null,
+    promise: Promise.resolve(merged)
+  });
+}
+
+function getCachedProfile(uid) {
+  if (!isValidUid(uid)) return null;
+  const cached = homeProfileCache.get(uid)?.data || null;
+  if (currentUser && currentUser.uid === uid) {
+    return {
+      ...(cached || {}),
+      ...(currentUser.channelName ? { channelName: currentUser.channelName } : {}),
+      ...(typeof currentUser.avatarUrl === 'string' ? { avatarUrl: currentUser.avatarUrl } : {})
+    };
+  }
+  return cached;
+}
+
+function resolveProfileName(uid, fallbackName = 'ゲスト') {
+  const cached = getCachedProfile(uid);
+  if (cached && typeof cached.channelName === 'string' && cached.channelName.trim()) {
+    return cached.channelName.trim();
+  }
+  if (currentUser && currentUser.uid === uid && typeof currentUser.channelName === 'string' && currentUser.channelName.trim()) {
+    return currentUser.channelName.trim();
+  }
+  return (typeof fallbackName === 'string' && fallbackName.trim()) ? fallbackName.trim() : 'ゲスト';
+}
+
+function getUserProfile(uid, { forceRefresh = false } = {}) {
+  if (!isValidUid(uid)) return Promise.resolve({});
   const cached = homeProfileCache.get(uid);
 
-  if (cached && Date.now() - cached.time < 60000) {
+  // 同一uidの進行中リクエストがあれば必ず共有して重複読み取りをゼロにする
+  if (!forceRefresh && cached?.inFlight) {
+    return cached.inFlight;
+  }
+
+  if (!forceRefresh && cached && cached.data && Date.now() - cached.time < PROFILE_CACHE_TTL_MS) {
     return cached.promise;
   }
 
-  const promise = getDoc(doc(db, 'users', uid))
-    .then(s => s.exists() ? s.data() : {});
+  if (homeProfileCache.size >= PROFILE_CACHE_MAX_SIZE && !homeProfileCache.has(uid)) {
+    homeProfileCache.delete(homeProfileCache.keys().next().value);
+  }
 
-  homeProfileCache.set(uid, {
+  const entry = {
     time: Date.now(),
-    promise
-  });
+    data: cached?.data || null,
+    inFlight: null,
+    promise: null
+  };
+
+  const promise = getDoc(doc(db, 'users', uid))
+    .then(s => {
+      const data = s.exists() ? (s.data() || {}) : {};
+      entry.data = data;
+      entry.time = Date.now();
+      entry.inFlight = null;
+      entry.promise = Promise.resolve(data);
+      return data;
+    });
+
+  entry.inFlight = promise;
+  entry.promise = promise;
+  homeProfileCache.set(uid, entry);
 
   promise.catch(() => {
-    if (homeProfileCache.get(uid)?.promise === promise) {
-      homeProfileCache.delete(uid);
+    if (homeProfileCache.get(uid)?.inFlight === promise) {
+      if (entry.data) {
+        entry.inFlight = null;
+        entry.promise = Promise.resolve(entry.data);
+      } else {
+        homeProfileCache.delete(uid);
+      }
     }
   });
 
   return promise;
+}
+
+function getHomeProfile(uid) {
+  return getUserProfile(uid);
 }
 
 // Related and home cards share cached public metrics; errors expire immediately.
@@ -6800,22 +7229,40 @@ const relatedCardObserver = new IntersectionObserver(entries => {
   }
 }, {rootMargin: '100px'});
 
+function applyCardProfile(card, v, profile) {
+  if (!card || !card.isConnected) return;
+  const latestName = (profile && typeof profile.channelName === 'string' && profile.channelName.trim())
+    ? profile.channelName.trim()
+    : resolveProfileName(v.uploaderUid, v.uploaderName);
+  const authorEl = card.querySelector('.grid-author');
+  if (authorEl) authorEl.textContent = latestName;
+  const avatar = card.querySelector('.home-channel-avatar');
+  if (!avatar) return;
+  avatar.setAttribute('aria-label', t("{0}のチャンネル", latestName));
+  const rawAvatarUrl = (profile && typeof profile.avatarUrl === 'string')
+    ? profile.avatarUrl
+    : (getCachedProfile(v.uploaderUid)?.avatarUrl || '');
+  applyAvatarElement(avatar, rawAvatarUrl, latestName, { size: 36 });
+}
+
 function decorateHomeCard(card, v, observer = homeCardObserver) {
   const info = card.querySelector('.grid-item-info');
   const authorEl = card.querySelector('.grid-author');
 
   if (!info || !authorEl) return;
 
+  const initialName = resolveProfileName(v.uploaderUid, v.uploaderName);
+  authorEl.textContent = initialName;
+
   // チャンネルアイコン
   const avatar = document.createElement('button');
   avatar.type = 'button';
   avatar.className = 'home-channel-avatar';
-  avatar.textContent =
-    (v.uploaderName || 'ゲスト').slice(0, 1);
+  applyAvatarElement(avatar, getCachedProfile(v.uploaderUid)?.avatarUrl || '', initialName, { size: 36 });
 
   avatar.setAttribute(
     'aria-label',
-    t("{0}のチャンネル", v.uploaderName || 'ゲスト')
+    t("{0}のチャンネル", initialName)
   );
 
   avatar.disabled = !v.uploaderUid;
@@ -6871,32 +7318,13 @@ function decorateHomeCard(card, v, observer = homeCardObserver) {
 }
 
 async function fillHomeCard(card, v) {
-  const avatar =
-    card.querySelector('.home-channel-avatar');
-
-  // 投稿者アイコン
-  if (v.uploaderUid && avatar) {
+  // 投稿者の最新チャンネル名・アイコン（users/{uid}を優先）
+  if (isValidUid(v.uploaderUid)) {
     getHomeProfile(v.uploaderUid).then(profile => {
-      if (!card.isConnected || !profile.avatarUrl) return;
-
-      const img = document.createElement('img');
-      img.alt = '';
-      img.decoding = 'async';
-
-      img.onload = () => {
-        if (card.isConnected) {
-          avatar.replaceChildren(img);
-        }
-      };
-
-      try {
-        const url = new URL(profile.avatarUrl);
-        if (url.protocol !== 'https:' || url.username || url.password) return;
-        img.referrerPolicy = 'no-referrer'; img.src = url.href;
-      } catch { /* Keep the channel initial for an invalid avatar. */ }
-
+      if (!card.isConnected) return;
+      applyCardProfile(card, v, profile);
     }).catch(error => {
-      console.warn('アイコン取得失敗:', error);
+      console.warn('プロフィール取得失敗:', error);
     });
   }
 
@@ -7074,10 +7502,13 @@ async function fillHomeCard(card, v) {
       list.forEach(v => {
         const canDelete = currentUser && v.uploaderUid && currentUser.uid === v.uploaderUid;
         const gridItem = document.createElement('div'); gridItem.className = 'grid-item';
+        if (v.uploaderUid) gridItem.dataset.uploaderUid = v.uploaderUid;
         registerPrefetchCard(gridItem, v);
         const mediaHtml = thumbnailHtml(v); 
         gridItem.innerHTML = `${mediaHtml}${canDelete ? `<button class="delete-video-btn" title="${th("この動画を削除")}" aria-label="${th("この動画を削除")}">`+uiIconMarkup('trash')+'</button>' : ''}
-          <div class="grid-item-info"><div class="grid-item-text"><div class="grid-title">${escapeHtml(v.title)}</div><div class="grid-author">${escapeHtml(v.uploaderName)}</div></div></div>`;
+          <div class="grid-item-info"><div class="grid-item-text"><div class="grid-title"></div><div class="grid-author"></div></div></div>`;
+        gridItem.querySelector('.grid-title').textContent = v.title || '';
+        gridItem.querySelector('.grid-author').textContent = resolveProfileName(v.uploaderUid, v.uploaderName);
 
         // 動画ごとのURLを作成
 const videoPageUrl = new URL(window.location.pathname, window.location.origin);
@@ -7147,7 +7578,8 @@ gridItem.addEventListener('click', event => {
         cardMenuManager.attach(gridItem.querySelector('.grid-item-info'), v);
 
       const image=gridItem.querySelector('img.thumbnail-img');
-      if(image&&container===videoGrid&&container.children.length<2){image.loading='eager';image.fetchPriority=container.children.length===0?'high':'auto';}
+      const eagerLimit=window.innerWidth>=1024?4:2;
+      if(image&&container===videoGrid&&container.children.length<eagerLimit){image.loading='eager';image.fetchPriority=container.children.length<2?'high':'auto';}
       watchProgress?.decorate(gridItem,v.itemRef.fullPath);
       container.appendChild(gridItem);
       if (container === videoGrid) {
@@ -7172,8 +7604,11 @@ gridItem.addEventListener('click', event => {
       const others = allVideos.filter(v => v.itemRef.fullPath !== excludePath && !currentUserNotInterested.includes(v.uploaderUid) && !currentUserBlocks.includes(v.uploaderUid)).sort((a, b) => Number(b.category === (current && current.category)) - Number(a.category === (current && current.category)));
       others.slice(0, 12).forEach(v => {
         const item = document.createElement('div'); item.className = 'related-item';
+        if (v.uploaderUid) item.dataset.uploaderUid = v.uploaderUid;
         registerPrefetchCard(item, v);
-        item.innerHTML = `${thumbnailHtml(v)}<div class="info grid-item-info"><div class="grid-item-text"><div class="info-title">${escapeHtml(v.title)}</div><div class="grid-author info-author">${escapeHtml(v.uploaderName)}</div></div></div>`;
+        item.innerHTML = `${thumbnailHtml(v)}<div class="info grid-item-info"><div class="grid-item-text"><div class="info-title"></div><div class="grid-author info-author"></div></div></div>`;
+        item.querySelector('.info-title').textContent = v.title || '';
+        item.querySelector('.info-author').textContent = resolveProfileName(v.uploaderUid, v.uploaderName);
         const page = new URL(location.pathname, location.origin); page.searchParams.set('v', v.itemRef.fullPath);
         for (const element of item.querySelectorAll('.thumbnail-img, .info-title')) {
           const link = document.createElement('a'); link.href = page.href; link.className = 'video-page-link';
@@ -7325,13 +7760,14 @@ async function watchVideo(videoData, options = {}) {
   const updateUrl = options.updateUrl !== false;
 
   document.title =
-    t("{0}｜サブ・カルチャー", videoData.title || '動画');
+    t("{0}｜ゆるゆる動画", videoData.title || '動画');
   
   if ('documentPictureInPicture' in window && window.documentPictureInPicture.window) {
     window.documentPictureInPicture.window.close();
   }
   
   document.body.classList.add('watch-mode'); 
+  void ensureDesktopFullscreen();
   homeScreen.style.display = 'none'; 
   channelScreen.style.display = 'none'; 
   watchScreen.style.display = 'block';
@@ -7540,7 +7976,8 @@ async function watchVideo(videoData, options = {}) {
       }).format(uploadDate) + (locale === 'ja-JP' ? ' 投稿' : '');
   uploadDateEl.dataset.uploadTimestamp = Number.isNaN(uploadDate.getTime()) ? '' : uploadDate.toISOString();
 
-  uploaderNameEl.textContent = videoData.uploaderName; 
+  const initialUploaderName = resolveProfileName(videoData.uploaderUid, videoData.uploaderName);
+  uploaderNameEl.textContent = initialUploaderName; 
   uploaderNameEl.dataset.uid = videoData.uploaderUid;
 
   watchHistory = watchHistory.filter(id => id !== videoId); 
@@ -7590,26 +8027,26 @@ async function watchVideo(videoData, options = {}) {
   }
 
   // 投稿者プロフィール（ホームカード等の60秒キャッシュも再利用し非同期で反映）
-  if (videoData.uploaderUid && videoData.uploaderUid !== "null" && videoData.uploaderUid !== "undefined") {
-    uploaderAvatarEl.style.backgroundImage = 'none';
-    uploaderAvatarEl.textContent = (videoData.uploaderName || '?').charAt(0).toUpperCase();
+  if (isValidUid(videoData.uploaderUid)) {
+    const cachedProfile = getCachedProfile(videoData.uploaderUid);
+    applyAvatarElement(uploaderAvatarEl, cachedProfile?.avatarUrl || '', initialUploaderName, { eager: true, size: 40 });
     void getHomeProfile(videoData.uploaderUid).then(uData => {
       if (thisPlayback !== playbackGeneration || currentVideoId !== videoId) return;
-      if (uData && uData.avatarUrl) {
-        uploaderAvatarEl.style.backgroundImage = `url(${uData.avatarUrl})`;
-        uploaderAvatarEl.textContent = '';
-      } else {
-        uploaderAvatarEl.style.backgroundImage = 'none';
-        uploaderAvatarEl.textContent = (videoData.uploaderName || '?').charAt(0).toUpperCase();
+      const latestName = (uData && typeof uData.channelName === 'string' && uData.channelName.trim())
+        ? uData.channelName.trim()
+        : initialUploaderName;
+      uploaderNameEl.textContent = latestName;
+      if (browseMini.active && currentVideoId === videoId) {
+        const miniAuthor = document.getElementById('browseMiniAuthor');
+        if (miniAuthor) miniAuthor.textContent = latestName;
       }
+      applyAvatarElement(uploaderAvatarEl, uData?.avatarUrl || '', latestName, { eager: true, size: 40 });
     }).catch(() => {
       if (thisPlayback !== playbackGeneration || currentVideoId !== videoId) return;
-      uploaderAvatarEl.style.backgroundImage = 'none';
-      uploaderAvatarEl.textContent = (videoData.uploaderName || '?').charAt(0).toUpperCase();
+      applyAvatarElement(uploaderAvatarEl, '', initialUploaderName, { eager: true, size: 40 });
     });
   } else {
-    uploaderAvatarEl.style.backgroundImage = 'none';
-    uploaderAvatarEl.textContent = 'ゲ';
+    applyAvatarElement(uploaderAvatarEl, '', 'ゲ');
     subCountEl.textContent = '';
   }
 
@@ -7653,7 +8090,7 @@ logoHome.addEventListener('click', returnToHomeList);
 
     function goHome(options = {}) {
   document.title =
-    t("サブ・カルチャー｜弾幕コメントで楽しむ動画共有サイト");
+    t("ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト");
 
   if (options.updateUrl !== false) {
     window.history.pushState(null, '', window.location.pathname);
@@ -9503,25 +9940,79 @@ function setupReplyThread(node, comment, childReplies) {
   while (shown < previousVisible) appendReplyPage();
 }
 
+    function hydrateCommentAuthor(node, authorUid, fallbackAuthor) {
+      if (!node) return;
+      const avatarEl = node.querySelector(':scope > .comment-avatar');
+      const authorNameEl = node.querySelector('.comment-author-name');
+      const cached = getCachedProfile(authorUid);
+      const initialName = resolveProfileName(authorUid, fallbackAuthor);
+      if (authorNameEl) authorNameEl.textContent = initialName;
+      if (avatarEl) applyAvatarElement(avatarEl, cached?.avatarUrl || '', initialName);
+      if (!isValidUid(authorUid)) return;
+      void getHomeProfile(authorUid).then(profile => {
+        if (!profile) return;
+        const latestName = (typeof profile.channelName === 'string' && profile.channelName.trim())
+          ? profile.channelName.trim()
+          : fallbackAuthor;
+        if (authorNameEl) authorNameEl.textContent = latestName;
+        if (avatarEl) applyAvatarElement(avatarEl, profile.avatarUrl || '', latestName);
+      }).catch(() => {});
+    }
+
+    function refreshCommentProfiles(targetUid = null) {
+      updateAvatarLetter();
+      const ownAvatarUrl = currentUser?.avatarUrl || '';
+      const ownName = getNickname();
+      const commentItems = new Set();
+      if (typeof commentList !== 'undefined' && commentList) {
+        commentList.querySelectorAll('.comment-item').forEach(el => commentItems.add(el));
+        commentList.querySelectorAll('.reply-input-area > .comment-avatar').forEach(el => {
+          applyAvatarElement(el, ownAvatarUrl, ownName);
+        });
+      }
+      if (Array.isArray(sortableCommentRows)) {
+        for (const row of sortableCommentRows) {
+          if (!row?.node) continue;
+          commentItems.add(row.node);
+          row.node.querySelectorAll('.comment-item').forEach(el => commentItems.add(el));
+          row.node.querySelectorAll('.reply-input-area > .comment-avatar').forEach(el => {
+            applyAvatarElement(el, ownAvatarUrl, ownName);
+          });
+        }
+      }
+      for (const item of commentItems) {
+        const uid = item.dataset.authorUid || '';
+        if (targetUid && uid !== targetUid) continue;
+        const fallback = item.dataset.fallbackAuthor || 'ゲスト';
+        const avatarEl = item.querySelector(':scope > .comment-avatar');
+        const authorNameEl = item.querySelector('.comment-author-name');
+        const cached = getCachedProfile(uid);
+        const latestName = resolveProfileName(uid, fallback);
+        if (authorNameEl) authorNameEl.textContent = latestName;
+        if (avatarEl) applyAvatarElement(avatarEl, cached?.avatarUrl || '', latestName);
+      }
+    }
+
     function renderCommentNode(comment, childReplies = [], isReply = false) {
       const date = comment.createdAt ? new Date(comment.createdAt.toMillis()).toLocaleDateString() : t("送信中...");
-      const author = comment.author || 'ゲスト';
-      const canDelete = currentUser && comment.authorUid && currentUser.uid === comment.authorUid;
+      const authorUid = isValidUid(comment.authorUid) ? comment.authorUid : (isValidUid(comment.uid) ? comment.uid : '');
+      const fallbackAuthor = (typeof comment.author === 'string' && comment.author.trim()) ? comment.author.trim() : 'ゲスト';
+      const initialAuthor = resolveProfileName(authorUid, fallbackAuthor);
+      const canDelete = currentUser && authorUid && currentUser.uid === authorUid;
       const likes = Number.isSafeInteger(comment.likes)&&comment.likes>=0?comment.likes:0; const dislikes = Number.isSafeInteger(comment.dislikes)&&comment.dislikes>=0?comment.dislikes:0;
       const ratingRevision=Number.isSafeInteger(comment.ratingRevision)?comment.ratingRevision:0;
       const hasLikedC = selectedRating('comment',comment.id)==='like';
       const hasDislikedC = selectedRating('comment',comment.id)==='dislike';
       const commentIdAttr = escapeHtml(comment.id);
-      const avatarBackground = safeAvatarBackground(currentUser?.avatarUrl);
-      const hasAvatar = avatarBackground !== 'none';
-      const showOwnAvatar = hasAvatar && comment.authorUid === currentUser?.uid;
       const div = document.createElement('div'); div.className = 'comment-item';
+      div.dataset.authorUid = authorUid;
+      div.dataset.fallbackAuthor = fallbackAuthor;
       if (isReply) { div.style.marginTop = "12px"; div.style.marginBottom = "0"; }
       div.innerHTML = `
-        <div class="comment-avatar">${showOwnAvatar ? '' : escapeHtml(author.charAt(0).toUpperCase())}</div>
+        <div class="comment-avatar"></div>
         <div class="comment-content">
-          <div class="comment-author">${escapeHtml(author)} <span class="comment-date">${date}</span></div>
-          <div class="comment-text">${escapeHtml(comment.text)}</div>
+          <div class="comment-author"><span class="comment-author-name"></span> <span class="comment-date"></span></div>
+          <div class="comment-text"></div>
           <div class="comment-actions-bar">
             <button class="comment-action-btn like-comment-btn ${hasLikedC ? 'active' : ''}" aria-label="${th("コメントに高評価")}" data-id="${commentIdAttr}" data-count="${likes}" data-revision="${ratingRevision}">${uiIconMarkup('thumb-up')} <span class="comment-vote-count">${likes > 0 ? likes : ''}</span></button>
             <button class="comment-action-btn dislike-comment-btn ${hasDislikedC ? 'active' : ''}" aria-label="${th("コメントに低評価")}" data-id="${commentIdAttr}" data-count="${dislikes}" data-revision="${ratingRevision}">${uiIconMarkup('thumb-down')} <span class="comment-vote-count">${dislikes > 0 ? dislikes : ''}</span></button>
@@ -9530,18 +10021,19 @@ function setupReplyThread(node, comment, childReplies) {
           </div>
           ${!isReply ? `
             <div class="reply-input-area" id="reply-area-${commentIdAttr}">
-              <div class="comment-avatar" style="width:24px; height:24px; font-size:10px;">${hasAvatar ? '' : escapeHtml(getNickname().charAt(0).toUpperCase())}</div>
+              <div class="comment-avatar" style="width:24px; height:24px; font-size:10px;"></div>
               <textarea rows="1" placeholder="${th("返信を追加...")}" id="reply-input-${commentIdAttr}"></textarea>
               <button class="submit-reply-btn" data-id="${commentIdAttr}" disabled>${th("返信")}</button>
             </div>
             <div class="replies-list" id="replies-list-${commentIdAttr}"></div>
           ` : ''}
         </div>`;
-      if (showOwnAvatar) {
-        div.querySelector('.comment-avatar').style.backgroundImage = avatarBackground;
-      }
+      div.querySelector('.comment-author-name').textContent = initialAuthor;
+      div.querySelector('.comment-date').textContent = date;
+      div.querySelector('.comment-text').textContent = typeof comment.text === 'string' ? comment.text : '';
+      hydrateCommentAuthor(div, authorUid, fallbackAuthor);
       const replyAvatar = div.querySelector('.reply-input-area > .comment-avatar');
-      if (replyAvatar && hasAvatar) replyAvatar.style.backgroundImage = avatarBackground;
+      if (replyAvatar) applyAvatarElement(replyAvatar, currentUser?.avatarUrl || '', getNickname(), { size: 24 });
       if (!isReply) setupReplyThread(div, comment, childReplies);
       enhanceCommentNode(div, comment, isReply);
       communityFeatures?.decorateComment(div,comment);
@@ -10122,8 +10614,42 @@ mainVideo.addEventListener('emptied', () => {
       step1Area.style.display = 'none'; step2Area.style.display = 'flex';
       uploadStudio?.fileSelected(); return true;
     }
-    uploadMenuBtn.addEventListener('click', () => {
+    let uploadStudioPromise = null;
+    function ensureUploadStudio() {
+      if (uploadStudio) return Promise.resolve(uploadStudio);
+      if (!uploadStudioPromise) {
+        uploadStudioPromise = loadUploadSettingsModule().then(({ mountUploadStudio }) => {
+          uploadStudio = mountUploadStudio({
+            chooseFile: chooseUploadFile,
+            isSending: () => videoUploadSending,
+            validateDetails: () => {
+              if (!auth.currentUser || auth.currentUser.isAnonymous) throw new Error(t("ログインしてください。"));
+              if (!selectedFile) throw new Error(t("対応する動画形式を選んでください（MP4・MOV・WebMなど）。"));
+              validateUploadChoice(selectedFile);
+              const settings = readVideoInteractionForm('upload');
+              validateVideoMetadataSize({
+                title: videoTitleInput.value.trim() || selectedFile.name,
+                desc: document.getElementById('uploadDescInput').value,
+                category: videoCategoryInput.value,
+                uploaderUid: auth.currentUser.uid,
+                uploaderName: getNickname(),
+                ...videoInteractionMetadata(settings)
+              });
+            }
+          });
+          return uploadStudio;
+        }).catch(err => {
+          uploadStudioPromise = null;
+          console.warn('アップロードUIの読み込み失敗:', err);
+          return null;
+        });
+      }
+      return uploadStudioPromise;
+    }
+    createBtn.addEventListener('click', () => { void ensureUploadStudio(); });
+    uploadMenuBtn.addEventListener('click', async () => {
       if (!currentUser) { alert(t("動画をアップロードするにはログインが必要です。")); authModal.classList.add('active'); return; }
+      await ensureUploadStudio();
       if (!videoUploadSending) resetUploadDraft();
       createMenu.classList.remove('active'); uploadModal.classList.add('active');
     });
@@ -10134,17 +10660,6 @@ mainVideo.addEventListener('emptied', () => {
     selectFileBtn.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', event => { chooseUploadFile(event.target.files[0]); });
     backModalBtn.addEventListener('click', () => { if (!videoUploadSending) resetUploadDraft(); });
-    uploadStudio = mountUploadStudio({chooseFile:chooseUploadFile,isSending:()=>videoUploadSending,
-      validateDetails:()=>{
-        if (!auth.currentUser || auth.currentUser.isAnonymous) throw new Error(t("ログインしてください。"));
-        if (!selectedFile) throw new Error(t("対応する動画形式を選んでください（MP4・MOV・WebMなど）。"));
-        validateUploadChoice(selectedFile);
-        const settings=readVideoInteractionForm('upload');
-        validateVideoMetadataSize({title:videoTitleInput.value.trim()||selectedFile.name,
-          desc:document.getElementById('uploadDescInput').value,category:videoCategoryInput.value,
-          uploaderUid:auth.currentUser.uid,uploaderName:getNickname(),...videoInteractionMetadata(settings)});
-      }
-    });
 
     saveBtn.addEventListener('click', async () => {
       if (videoUploadSending) return;
@@ -10464,27 +10979,527 @@ blockUserBtn.addEventListener('click', () => {
   blockUserWithDialog(uploaderNameEl.dataset.uid, true);
 });
 
-    const customizeBtn = document.getElementById('customizeBtn'); const customizeModal = document.getElementById('customizeModal'); const closeCustomizeModalBtn = document.getElementById('closeCustomizeModalBtn'); const customizeAvatarPreview = document.getElementById('customizeAvatarPreview'); const avatarFileInput = document.getElementById('avatarFileInput'); const customizeNameInput = document.getElementById('customizeNameInput'); const saveCustomizeBtn = document.getElementById('saveCustomizeBtn');
-    customizeBtn.addEventListener('click', () => { customizeNameInput.value = currentUser.channelName; if (currentUser.avatarUrl) { customizeAvatarPreview.style.backgroundImage = `url(${currentUser.avatarUrl})`; customizeAvatarPreview.textContent = ''; } else { customizeAvatarPreview.style.backgroundImage = 'none'; customizeAvatarPreview.textContent = currentUser.channelName.charAt(0).toUpperCase(); } customizeModal.classList.add('active'); });
-    closeCustomizeModalBtn.addEventListener('click', () => customizeModal.classList.remove('active'));
-    document.getElementById('changeAvatarBtn').addEventListener('click', () => avatarFileInput.click());
-    avatarFileInput.addEventListener('change', (e) => { const file = e.target.files[0]; if (file) { customizeAvatarPreview.style.backgroundImage = `url(${URL.createObjectURL(file)})`; customizeAvatarPreview.textContent = ''; } });
-    saveCustomizeBtn.addEventListener('click', async () => { if (!currentUser) return; saveCustomizeBtn.disabled = true; const newName = customizeNameInput.value.trim(); if (!newName) { alert(t("チャンネル名を入力してください。")); saveCustomizeBtn.disabled = false; return; } let avatarUrl = currentUser.avatarUrl || ""; try { if (avatarFileInput.files[0]) { const file = avatarFileInput.files[0]; const storageRef = ref(storage, `avatars/${currentUser.uid}`); // ファイルの先頭を確認してGIFかどうか判定
-const signature = new TextDecoder().decode(
-  await file.slice(0, 6).arrayBuffer()
-);
+    const customizeBtn = document.getElementById('customizeBtn');
+    const customizeModal = document.getElementById('customizeModal');
+    const closeCustomizeModalBtn = document.getElementById('closeCustomizeModalBtn');
+    const customizeAvatarPreview = document.getElementById('customizeAvatarPreview');
+    const avatarFileInput = document.getElementById('avatarFileInput');
+    const customizeNameInput = document.getElementById('customizeNameInput');
+    const customizeErrorMsg = document.getElementById('customizeErrorMsg');
+    const saveCustomizeBtn = document.getElementById('saveCustomizeBtn');
 
-const isGif =
-  signature === 'GIF87a' ||
-  signature === 'GIF89a';
+    const avatarCropModal = document.getElementById('avatarCropModal');
+    const avatarCropStage = document.getElementById('avatarCropStage');
+    const avatarCropCanvas = document.getElementById('avatarCropCanvas');
+    const avatarCropZoom = document.getElementById('avatarCropZoom');
+    const avatarCropZoomOutBtn = document.getElementById('avatarCropZoomOutBtn');
+    const avatarCropZoomInBtn = document.getElementById('avatarCropZoomInBtn');
+    const avatarCropCancelBtn = document.getElementById('avatarCropCancelBtn');
+    const avatarCropApplyBtn = document.getElementById('avatarCropApplyBtn');
 
-const contentType = isGif ? 'image/gif' : file.type;
+    let pendingAvatarBlob = null;
+    let previewAvatarObjectUrl = null;
 
-await uploadBytes(storageRef,file, {
-  ...(contentType ? { contentType } : {}),
-  cacheControl: 'no-cache'
-});
- avatarUrl = await getDownloadURL(storageRef); } await setDoc(doc(db, 'users', currentUser.uid), { channelName: newName, avatarUrl }, { merge: true }); alert(t("プロフィールを更新しました！")); location.reload(); } catch { alert(t("保存に失敗しました。")); } finally { saveCustomizeBtn.disabled = false; } });
+    function clearCustomizeError() {
+      if (!customizeErrorMsg) return;
+      customizeErrorMsg.textContent = '';
+      customizeErrorMsg.style.display = 'none';
+    }
+
+    function showCustomizeError(msg) {
+      if (!customizeErrorMsg) return;
+      customizeErrorMsg.textContent = String(msg || '');
+      customizeErrorMsg.style.display = 'block';
+    }
+
+    function revokePreviewAvatarUrl() {
+      if (previewAvatarObjectUrl) {
+        URL.revokeObjectURL(previewAvatarObjectUrl);
+        previewAvatarObjectUrl = null;
+      }
+    }
+
+    function setCustomizePreviewUrl(url, fallbackName) {
+      const bg = safeAvatarBackground(url);
+      if (bg !== 'none') {
+        customizeAvatarPreview.style.backgroundImage = bg;
+        customizeAvatarPreview.textContent = '';
+      } else {
+        customizeAvatarPreview.style.backgroundImage = 'none';
+        customizeAvatarPreview.textContent = (fallbackName || 'ゲ').trim().charAt(0).toUpperCase() || 'ゲ';
+      }
+    }
+
+    // X（Twitter）風プロフィール写真トリミングコントローラー（Canvas API + Pointer Events）
+    const avatarCropper = (() => {
+      const OUTPUT_SIZE = 400;
+      const FRAME_RATIO = 0.84; // inset: 8% on each side
+      let sourceImg = null;
+      let sourceObjectUrl = null;
+      let stageSize = 320;
+      let cropSize = Math.round(320 * FRAME_RATIO);
+      let baseScale = 1;
+      let zoom = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      let rafId = 0;
+      const activePointers = new Map();
+      let lastCentroid = null;
+      let lastPinchDist = 0;
+
+      function revokeSource() {
+        if (sourceObjectUrl) {
+          URL.revokeObjectURL(sourceObjectUrl);
+          sourceObjectUrl = null;
+        }
+      }
+
+      function measureStage() {
+        const rect = avatarCropStage.getBoundingClientRect();
+        const nextStage = Math.max(160, Math.round(rect.width || 320));
+        const prevCrop = cropSize;
+        stageSize = nextStage;
+        cropSize = stageSize * FRAME_RATIO;
+        if (sourceImg && prevCrop > 0) {
+          const ratio = cropSize / prevCrop;
+          baseScale = Math.max(cropSize / sourceImg.naturalWidth, cropSize / sourceImg.naturalHeight);
+          offsetX *= ratio;
+          offsetY *= ratio;
+          clampOffsets();
+        }
+      }
+
+      function currentScale() {
+        return baseScale * zoom;
+      }
+
+      function clampOffsets() {
+        if (!sourceImg) return;
+        const scale = currentScale();
+        const drawW = sourceImg.naturalWidth * scale;
+        const drawH = sourceImg.naturalHeight * scale;
+        const maxX = Math.max(0, (drawW - cropSize) / 2);
+        const maxY = Math.max(0, (drawH - cropSize) / 2);
+        offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+        offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+      }
+
+      function draw() {
+        rafId = 0;
+        if (!sourceImg || !avatarCropModal.classList.contains('active')) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const px = Math.round(stageSize * dpr);
+        if (avatarCropCanvas.width !== px || avatarCropCanvas.height !== px) {
+          avatarCropCanvas.width = px;
+          avatarCropCanvas.height = px;
+        }
+        const ctx = avatarCropCanvas.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, stageSize, stageSize);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        const scale = currentScale();
+        const drawW = sourceImg.naturalWidth * scale;
+        const drawH = sourceImg.naturalHeight * scale;
+        const drawX = (stageSize - drawW) / 2 + offsetX;
+        const drawY = (stageSize - drawH) / 2 + offsetY;
+        ctx.drawImage(sourceImg, drawX, drawY, drawW, drawH);
+      }
+
+      function scheduleDraw() {
+        if (!rafId) rafId = window.requestAnimationFrame(draw);
+      }
+
+      function setZoom(nextZoom) {
+        if (!sourceImg) return;
+        const clamped = Math.max(1, Math.min(3, Number(nextZoom) || 1));
+        const prevScale = currentScale();
+        zoom = clamped;
+        const nextScale = currentScale();
+        if (prevScale > 0) {
+          const factor = nextScale / prevScale;
+          offsetX *= factor;
+          offsetY *= factor;
+        }
+        clampOffsets();
+        avatarCropZoom.value = zoom.toFixed(2);
+        scheduleDraw();
+      }
+
+      function close() {
+        avatarCropModal.classList.remove('active');
+        avatarCropStage.classList.remove('is-dragging');
+        activePointers.clear();
+        lastCentroid = null;
+        lastPinchDist = 0;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        sourceImg = null;
+        revokeSource();
+      }
+
+      function openFile(file) {
+        clearCustomizeError();
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          showCustomizeError(t("対応していないファイル形式です。画像ファイルを選択してください。"));
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          showCustomizeError(t("画像サイズが大きすぎます（20MB以下にしてください）。"));
+          return;
+        }
+        revokeSource();
+        const url = URL.createObjectURL(file);
+        sourceObjectUrl = url;
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (sourceObjectUrl !== url) {
+            URL.revokeObjectURL(url);
+            return;
+          }
+          // 読み込み完了後は即座にObjectURLを解放（メモリリーク防止）
+          revokeSource();
+          if (!img.naturalWidth || !img.naturalHeight) {
+            showCustomizeError(t("画像を読み込めませんでした。別の画像を選択してください。"));
+            return;
+          }
+          sourceImg = img;
+          zoom = 1;
+          offsetX = 0;
+          offsetY = 0;
+          avatarCropZoom.value = '1';
+          avatarCropApplyBtn.disabled = false;
+          avatarCropModal.classList.add('active');
+          measureStage();
+          baseScale = Math.max(cropSize / img.naturalWidth, cropSize / img.naturalHeight);
+          clampOffsets();
+          scheduleDraw();
+        };
+        img.onerror = () => {
+          if (sourceObjectUrl === url) revokeSource();
+          else URL.revokeObjectURL(url);
+          showCustomizeError(t("画像を読み込めませんでした。別の画像を選択してください。"));
+        };
+        img.src = url;
+      }
+
+      function exportBlob() {
+        return new Promise((resolve, reject) => {
+          if (!sourceImg) {
+            reject(new Error('No image loaded'));
+            return;
+          }
+          const scale = currentScale();
+          const drawW = sourceImg.naturalWidth * scale;
+          const drawH = sourceImg.naturalHeight * scale;
+          const cropLeft = (drawW - cropSize) / 2 - offsetX;
+          const cropTop = (drawH - cropSize) / 2 - offsetY;
+          const sx = Math.max(0, Math.min(sourceImg.naturalWidth, cropLeft / scale));
+          const sy = Math.max(0, Math.min(sourceImg.naturalHeight, cropTop / scale));
+          const sw = Math.min(sourceImg.naturalWidth - sx, cropSize / scale);
+          const sh = Math.min(sourceImg.naturalHeight - sy, cropSize / scale);
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = OUTPUT_SIZE;
+          outCanvas.height = OUTPUT_SIZE;
+          const outCtx = outCanvas.getContext('2d');
+          if (!outCtx) {
+            reject(new Error('Canvas context unavailable'));
+            return;
+          }
+          outCtx.imageSmoothingEnabled = true;
+          outCtx.imageSmoothingQuality = 'high';
+          outCtx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+
+          outCanvas.toBlob(webpBlob => {
+            if (webpBlob && webpBlob.type === 'image/webp' && webpBlob.size > 0) {
+              resolve(webpBlob);
+              return;
+            }
+            // WebP非対応ブラウザ向けJPEGフォールバック
+            const jpegCanvas = document.createElement('canvas');
+            jpegCanvas.width = OUTPUT_SIZE;
+            jpegCanvas.height = OUTPUT_SIZE;
+            const jCtx = jpegCanvas.getContext('2d');
+            if (!jCtx) {
+              reject(new Error('Canvas context unavailable'));
+              return;
+            }
+            jCtx.fillStyle = '#ffffff';
+            jCtx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+            jCtx.imageSmoothingEnabled = true;
+            jCtx.imageSmoothingQuality = 'high';
+            jCtx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+            jpegCanvas.toBlob(jpegBlob => {
+              if (jpegBlob && jpegBlob.size > 0) resolve(jpegBlob);
+              else reject(new Error('Export failed'));
+            }, 'image/jpeg', 0.88);
+          }, 'image/webp', 0.88);
+        });
+      }
+
+      function pointerCentroid() {
+        const pts = [...activePointers.values()];
+        if (!pts.length) return null;
+        let x = 0, y = 0;
+        for (const p of pts) { x += p.x; y += p.y; }
+        return { x: x / pts.length, y: y / pts.length };
+      }
+
+      function pointerDistance() {
+        const pts = [...activePointers.values()];
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+
+      avatarCropStage.addEventListener('pointerdown', e => {
+        if (!sourceImg) return;
+        e.preventDefault();
+        avatarCropStage.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        avatarCropStage.classList.add('is-dragging');
+        lastCentroid = pointerCentroid();
+        lastPinchDist = pointerDistance();
+      });
+
+      avatarCropStage.addEventListener('pointermove', e => {
+        if (!activePointers.has(e.pointerId) || !sourceImg) return;
+        e.preventDefault();
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const centroid = pointerCentroid();
+        if (lastCentroid && centroid) {
+          offsetX += centroid.x - lastCentroid.x;
+          offsetY += centroid.y - lastCentroid.y;
+        }
+        lastCentroid = centroid;
+
+        const dist = pointerDistance();
+        if (activePointers.size >= 2 && lastPinchDist > 0 && dist > 0) {
+          setZoom(zoom * (dist / lastPinchDist));
+        } else {
+          clampOffsets();
+          scheduleDraw();
+        }
+        lastPinchDist = dist;
+      });
+
+      function endPointer(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.delete(e.pointerId);
+        try { avatarCropStage.releasePointerCapture(e.pointerId); } catch {}
+        if (activePointers.size === 0) {
+          avatarCropStage.classList.remove('is-dragging');
+          lastCentroid = null;
+          lastPinchDist = 0;
+        } else {
+          lastCentroid = pointerCentroid();
+          lastPinchDist = pointerDistance();
+        }
+      }
+
+      avatarCropStage.addEventListener('pointerup', endPointer);
+      avatarCropStage.addEventListener('pointercancel', endPointer);
+
+      avatarCropStage.addEventListener('wheel', e => {
+        if (!sourceImg) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.12 : -0.12;
+        setZoom(zoom + delta);
+      }, { passive: false });
+
+      avatarCropZoom.addEventListener('input', () => setZoom(parseFloat(avatarCropZoom.value)));
+      avatarCropZoomOutBtn.addEventListener('click', () => setZoom(zoom - 0.15));
+      avatarCropZoomInBtn.addEventListener('click', () => setZoom(zoom + 0.15));
+      avatarCropCancelBtn.addEventListener('click', close);
+
+      avatarCropApplyBtn.addEventListener('click', async () => {
+        if (!sourceImg || avatarCropApplyBtn.disabled) return;
+        avatarCropApplyBtn.disabled = true;
+        try {
+          const blob = await exportBlob();
+          pendingAvatarBlob = blob;
+          revokePreviewAvatarUrl();
+          previewAvatarObjectUrl = URL.createObjectURL(blob);
+          setCustomizePreviewUrl(previewAvatarObjectUrl, customizeNameInput.value || currentUser?.channelName || 'ゲ');
+          close();
+        } catch (err) {
+          console.error('画像トリミング失敗:', err);
+          showCustomizeError(t("画像を読み込めませんでした。別の画像を選択してください。"));
+          close();
+        } finally {
+          avatarCropApplyBtn.disabled = false;
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!avatarCropModal.classList.contains('active') || !sourceImg) return;
+        measureStage();
+        scheduleDraw();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && avatarCropModal.classList.contains('active')) {
+          e.preventDefault();
+          close();
+        }
+      });
+
+      return { openFile, close };
+    })();
+
+    function refreshProfileViews(uid, newName, newAvatarUrl) {
+      if (!isValidUid(uid)) return;
+      setCachedProfile(uid, { channelName: newName, avatarUrl: newAvatarUrl });
+      subscriptionStripProfiles.set(uid, { channelName: newName });
+
+      // allVideos と localStorage キャッシュの投稿者名を同期
+      let updatedAny = false;
+      for (const v of allVideos) {
+        if (v.uploaderUid === uid) {
+          v.uploaderName = newName;
+          updatedAny = true;
+        }
+      }
+      if (updatedAny) saveVideoListCache(allVideos);
+
+      // ヘッダー・コメント入力欄・下部ナビのプロフィール表示を更新
+      if (currentUser && currentUser.uid === uid) {
+        channelNameDisplay.textContent = newName;
+        applyAvatarElement(userProfileAvatar, newAvatarUrl, newName);
+        channelBadge.textContent = t('「{0}」としてコメントします', newName);
+        updateAvatarLetter();
+        const navIcon = navSavedBtn?.querySelector('.nav-item-icon');
+        if (navIcon) {
+          navIcon.replaceChildren();
+          const safeNavAvatar = safeAvatarUrl(newAvatarUrl);
+          if (safeNavAvatar) {
+            const img = document.createElement('img');
+            img.referrerPolicy = 'no-referrer';
+            img.width = 24;
+            img.height = 24;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.src = safeNavAvatar;
+            img.alt = '';
+            navIcon.appendChild(img);
+          } else {
+            setUiIcon(navIcon, 'profile');
+          }
+        }
+      }
+
+      // マウント済みの動画カード（ホーム・チャンネル・関連動画）を即時更新
+      document.querySelectorAll('.grid-item, .related-item').forEach(card => {
+        const video = homeCardData.get(card);
+        if (video && video.uploaderUid === uid) {
+          applyCardProfile(card, video, { channelName: newName, avatarUrl: newAvatarUrl });
+        } else if (card.dataset.uploaderUid === uid) {
+          const authorEl = card.querySelector('.grid-author');
+          if (authorEl) authorEl.textContent = newName;
+        }
+      });
+
+      // ホーム画面が表示中なら再描画
+      if (homeScreen && homeScreen.style.display !== 'none') {
+        void applyFilterAndSort();
+      }
+
+      // チャンネル画面が自分のチャンネルを表示中なら再描画
+      if (channelScreen && channelScreen.style.display !== 'none' && channelScreen.dataset.channelUid === uid && channelPage) {
+        void channelPage.open(uid);
+      }
+
+      // 視聴画面の投稿者情報・関連動画・コメント/返信アイコンを再描画
+      if (currentVideoId) {
+        if (uploaderNameEl && uploaderNameEl.dataset.uid === uid) {
+          uploaderNameEl.textContent = newName;
+          applyAvatarElement(uploaderAvatarEl, newAvatarUrl, newName);
+          const miniAuthor = document.getElementById('browseMiniAuthor');
+          if (miniAuthor && browseMini.active) miniAuthor.textContent = newName;
+        }
+        renderSidebar(currentVideoId);
+      }
+      refreshCommentProfiles(uid);
+      syncSubscriptionStrip();
+    }
+
+    function closeCustomizeModal() {
+      avatarCropper.close();
+      customizeModal.classList.remove('active');
+      pendingAvatarBlob = null;
+      avatarFileInput.value = '';
+      revokePreviewAvatarUrl();
+      clearCustomizeError();
+    }
+
+    customizeBtn.addEventListener('click', () => {
+      if (!currentUser) return;
+      clearCustomizeError();
+      pendingAvatarBlob = null;
+      avatarFileInput.value = '';
+      revokePreviewAvatarUrl();
+      customizeNameInput.value = currentUser.channelName || '';
+      setCustomizePreviewUrl(currentUser.avatarUrl || '', currentUser.channelName || 'ゲ');
+      customizeModal.classList.add('active');
+    });
+
+    closeCustomizeModalBtn.addEventListener('click', closeCustomizeModal);
+
+    document.getElementById('changeAvatarBtn').addEventListener('click', () => {
+      avatarFileInput.value = '';
+      avatarFileInput.click();
+    });
+
+    avatarFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      avatarFileInput.value = '';
+      if (file) {
+        avatarCropper.openFile(file);
+      }
+    });
+
+    saveCustomizeBtn.addEventListener('click', async () => {
+      if (!currentUser) return;
+      clearCustomizeError();
+      const newName = customizeNameInput.value.trim();
+      if (!newName) {
+        showCustomizeError(t("チャンネル名を入力してください。"));
+        return;
+      }
+      saveCustomizeBtn.disabled = true;
+      let avatarUrl = currentUser.avatarUrl || "";
+      try {
+        if (pendingAvatarBlob) {
+          const storageRef = ref(storage, `avatars/${currentUser.uid}`);
+          const contentType = pendingAvatarBlob.type || 'image/webp';
+          await uploadBytes(storageRef, pendingAvatarBlob, {
+            contentType,
+            cacheControl: 'no-cache'
+          });
+          avatarUrl = await getDownloadURL(storageRef);
+        }
+        await setDoc(
+          doc(db, 'users', currentUser.uid),
+          { channelName: newName, avatarUrl },
+          { merge: true }
+        );
+        currentUser.channelName = newName;
+        currentUser.avatarUrl = avatarUrl;
+        const savedUid = currentUser.uid;
+        closeCustomizeModal();
+        refreshProfileViews(savedUid, newName, avatarUrl);
+        showSiteToast(t("プロフィールを更新しました"));
+      } catch (err) {
+        console.error('プロフィール更新失敗:', err);
+        showCustomizeError(t("保存に失敗しました。"));
+      } finally {
+        saveCustomizeBtn.disabled = false;
+      }
+    });
 
     const subscribeBtn = document.getElementById('subscribeBtn');
     const observer = new MutationObserver(() => { const targetUid = uploaderNameEl.dataset.uid; if (currentUser && targetUid && targetUid !== "undefined" && targetUid !== "null" && currentUser.uid !== targetUid) { subscribeBtn.style.display = 'block'; subscribeBtn.dataset.targetUid = targetUid; if (currentUserSubscriptions.includes(targetUid)) { subscribeBtn.textContent = t("登録済み"); subscribeBtn.classList.add('subscribed'); } else { subscribeBtn.textContent = t("チャンネル登録"); subscribeBtn.classList.remove('subscribed'); } } else { subscribeBtn.style.display = 'none'; } });
@@ -10623,7 +11638,7 @@ await uploadBytes(thumbRef, thumbFile, {
     document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
       navigator.clipboard.writeText(shareLinkInput.value).then(() => { const btn = document.getElementById('copyShareLinkBtn'); btn.textContent = t("コピー完了！"); setTimeout(() => btn.textContent = t("コピー"), 2000); });
     });
-    document.getElementById('shareXBtn').addEventListener('click', () => { const text = encodeURIComponent(mainTitle.textContent + " | サブ・カルチャー"); const url = encodeURIComponent(shareLinkInput.value); window.open(`https://x.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener,noreferrer'); });
+    document.getElementById('shareXBtn').addEventListener('click', () => { const text = encodeURIComponent(mainTitle.textContent + " | ゆるゆる動画"); const url = encodeURIComponent(shareLinkInput.value); window.open(`https://x.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener,noreferrer'); });
     document.getElementById('shareRedditBtn').addEventListener('click', () => { const title = encodeURIComponent(mainTitle.textContent); const url = encodeURIComponent(shareLinkInput.value); window.open(`https://www.reddit.com/submit?url=${url}&title=${title}`, '_blank', 'noopener,noreferrer'); });
     document.getElementById('shareYouTubeBtn').addEventListener('click', () => { navigator.clipboard.writeText(shareLinkInput.value).then(() => { alert(t("リンクをコピーしました。YouTubeのコミュニティ等に貼り付けて共有してください。")); window.open('https://www.youtube.com/?app=desktop&hl=ja', '_blank', 'noopener,noreferrer'); }); });
 
@@ -11064,7 +12079,7 @@ volume.addEventListener('blur', () => {
       <div class="mobile-search-field">
         <input id="mobileSearchText"
                type="search"
-               placeholder="${th("サブ・ムービーを検索")}"
+               placeholder="${th("ゆるゆる動画を検索")}"
                aria-label="${th("検索キーワード")}"
                autocomplete="off"
                enterkeyhint="search">
@@ -11262,7 +12277,7 @@ function renderMyPage() {
   document.getElementById('sortControlsArea').style.display = 'none';
   document.getElementById('pageTitleHeading').style.display = 'none';
 
-  document.title = t("マイページ｜サブ・ムービー");
+  document.title = t("マイページ｜ゆるゆる動画");
 
   videoGrid.innerHTML = `
     <section class="my-page">
@@ -11301,15 +12316,7 @@ function renderMyPage() {
     : t("ログインすると動画を保存できます");
 
   const avatar = videoGrid.querySelector('.my-avatar');
-
-  if (currentUser?.avatarUrl) {
-    const img = document.createElement('img');
-    img.src = currentUser.avatarUrl;
-    img.alt = '';
-    avatar.appendChild(img);
-  } else {
-    avatar.textContent = name.slice(0, 1);
-  }
+  applyAvatarElement(avatar, currentUser?.avatarUrl || '', name);
 
   const channelButton = document.getElementById('myChannelBtn');
   channelButton.textContent = currentUser
@@ -11385,7 +12392,15 @@ function renderMyPage() {
       title.textContent = v.title;
 
       const author = document.createElement('span');
-      author.textContent = v.uploaderName || 'ゲスト';
+      const initialAuthor = resolveProfileName(v.uploaderUid, v.uploaderName);
+      author.textContent = initialAuthor;
+      if (isValidUid(v.uploaderUid)) {
+        void getHomeProfile(v.uploaderUid).then(profile => {
+          if (author.isConnected && typeof profile?.channelName === 'string' && profile.channelName.trim()) {
+            author.textContent = profile.channelName.trim();
+          }
+        }).catch(() => {});
+      }
 
       link.append(title, author);
 
@@ -11510,9 +12525,15 @@ function renderMyPage() {
     const icon = navSavedBtn.querySelector('.nav-item-icon');
     icon.replaceChildren();
 
-    if (currentUser?.avatarUrl) {
+    const safeNavAvatar = safeAvatarUrl(currentUser?.avatarUrl || '');
+    if (safeNavAvatar) {
       const img = document.createElement('img');
-      img.src = currentUser.avatarUrl;
+      img.referrerPolicy = 'no-referrer';
+      img.width = 24;
+      img.height = 24;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.src = safeNavAvatar;
       img.alt = '';
       icon.appendChild(img);
     } else {
@@ -12182,15 +13203,15 @@ function subMovieIsMuted(...values) {
         row.append(name, unblock);
         list.appendChild(row);
 
-        // 名前が取得できない場合はUIDを表示する
-        getDoc(doc(db, 'users', id)).then(profile => {
+        // 名前が取得できない場合はUIDを表示する（単一プロフィールキャッシュを共有）
+        getHomeProfile(id).then(profile => {
           if (
             version !== listVersion ||
             !row.isConnected ||
             auth.currentUser?.uid !== user.uid
           ) return;
 
-          const channelName = profile.data()?.channelName;
+          const channelName = profile?.channelName;
           if (typeof channelName === 'string' && channelName) {
             name.textContent = channelName;
           }
@@ -12255,7 +13276,7 @@ function subMovieIsMuted(...values) {
     }
 
     editor.value = removeFromDraft === null ? words.join('\n') : editor.value.split(/\r?\n/).filter(line => line.trim() !== removeFromDraft).join('\n');
-    mutedWordList.render();
+    mutedWordList?.render();
     status.textContent = t("ミュートワードを保存しました。");
 
     try {
@@ -12274,15 +13295,36 @@ function subMovieIsMuted(...values) {
     }
       return true;
   }
-  const mutedWordList = mountMutedWordList({section, read:subMovieReadMutedWords, accountKey:subMovieMuteKey,
-    remove:word=>persistMutedWords(subMovieReadMutedWords().filter(item=>item!==word),word)});
+  let mutedWordList = null;
+  let mutedWordListPromise = null;
+  function ensureMutedWordList() {
+    if (mutedWordList) return Promise.resolve(mutedWordList);
+    if (!mutedWordListPromise) {
+      mutedWordListPromise = loadUploadSettingsModule().then(({ mountMutedWordList }) => {
+        mutedWordList = mountMutedWordList({
+          section,
+          read: subMovieReadMutedWords,
+          accountKey: subMovieMuteKey,
+          remove: word => persistMutedWords(subMovieReadMutedWords().filter(item => item !== word), word)
+        });
+        return mutedWordList;
+      }).catch(err => {
+        mutedWordListPromise = null;
+        console.warn('ミュートワード一覧の読み込み失敗:', err);
+        return null;
+      });
+    }
+    return mutedWordListPromise;
+  }
   save.addEventListener('click', () => { void persistMutedWords(editor.value.split(/\r?\n/)); });
 
   function refreshSettings() {
     if (!panel.open) return;
 
+    ensureLanguageSettingsMounted();
     editor.value = subMovieReadMutedWords().join('\n');
-    mutedWordList.render();
+    if (mutedWordList) mutedWordList.render();
+    else void ensureMutedWordList().then(listApi => listApi?.render());
     status.textContent = '';
     renderBlockedUsers();
   }
@@ -12295,7 +13337,7 @@ function subMovieIsMuted(...values) {
   onAuthStateChanged(auth, () => {
     ++listVersion;
     list.replaceChildren();
-    mutedWordList.render();
+    mutedWordList?.render();
     refreshSettings();
     if (currentVideoId && document.body.classList.contains('watch-mode')) loadComments();
   });
@@ -14588,7 +15630,7 @@ creatorLab=mountCreatorLab({
  navigateLab:()=>{searchInput.value='';currentFeed='lab';setActiveNav('lab');goHome();},
  selectFeed:feed=>{if(feed==='following'&&(!auth.currentUser||auth.currentUser.isAnonymous)){loginOpenBtn.click();return;}searchInput.value='';currentCategory='すべて';currentSort='newest';if(feed==='following')followingFeedSeed=Math.floor(Math.random()*4294967296);currentFeed=feed;setActiveNav(feed);goHome();},
  login:()=>loginOpenBtn.click(),logout:()=>signOut(auth),
- switchAccount:async()=>{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});const result=await signInWithPopup(auth,provider),u=result.user,userRef=doc(db,'users',u.uid),snap=await getDoc(userRef);if(!snap.exists())await setDoc(userRef,{channelName:u.displayName||'Googleユーザー',createdAt:serverTimestamp(),subscriberCount:0});},
+ switchAccount:async()=>{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});const result=await signInWithPopup(auth,provider),u=result.user,userRef=doc(db,'users',u.uid),snap=await getDoc(userRef);if(!snap.exists()){const p={channelName:u.displayName||'Googleユーザー',createdAt:serverTimestamp(),subscriberCount:0};await setDoc(userRef,p);setCachedProfile(u.uid,{channelName:p.channelName,avatarUrl:''});}else{setCachedProfile(u.uid,snap.data()||{});}},
  settings:kind=>{document.getElementById('mySettingsBtn').click();const panel=document.getElementById('mySettingsDialog');for(const detail of panel.querySelectorAll('.content-filter-settings > details'))detail.open=false;if(kind==='mute')panel.querySelector('.content-filter-settings > details').open=true;if(kind==='block')panel.querySelector('#blockedUsersDetails').open=true;},
  ownVideos:async()=>{const uid=auth.currentUser?.uid;await ensureCompleteVideoCatalog();if(auth.currentUser?.uid!==uid)return[];return [...allVideos].filter(v=>v.uploaderUid===uid).sort((a,b)=>(Date.parse(b.uploadedAt)||0)-(Date.parse(a.uploadedAt)||0));},
  metrics:async v=>{const [stats,normal,danmaku]=await Promise.all([getDoc(doc(db,'videoStats',statsDocId(v.itemRef.fullPath))),getCountFromServer(query(collection(db,'comments'),where('videoId','==',v.itemRef.fullPath),where('type','==','normal'))),getCountFromServer(query(collection(db,'comments'),where('videoId','==',v.itemRef.fullPath),where('type','==','danmaku')))]);const s=stats.data()||{};return{views:Math.max(0,Number(s.views)||0),likes:Math.max(0,Number(s.likes)||0),dislikes:Math.max(0,Number(s.dislikes)||0),comments:normal.data().count,danmaku:danmaku.data().count};},
@@ -14605,8 +15647,13 @@ creatorLab=mountCreatorLab({
  upload:()=>{createBtn.click();document.getElementById('uploadMenuBtn').click();},customize:()=>{document.getElementById('customizeBtn').click();}
 });
 
-mountDesktopFullscreen();
-mountLanguageSettings();
+// 初期表示に不要な設定UI・全画面UIはアイドル時または初回利用時に遅延初期化
+scheduleIdleTask(() => {
+  ensureLanguageSettingsMounted();
+  if (document.body.classList.contains('watch-mode')) {
+    void ensureDesktopFullscreen();
+  }
+}, 2500);
 
 // Community controls reuse the authenticated creator callable and local-only watch positions.
 const communityUser=()=>{const u=auth.currentUser;return u&&!u.isAnonymous?{uid:u.uid}:null;};

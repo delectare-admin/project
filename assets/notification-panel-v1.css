@@ -175,6 +175,8 @@
 }
 
 #notificationList > .notification-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
   position: relative;
   display: flex;
   align-items: flex-start;
@@ -431,6 +433,8 @@
 }
 
 .notification-comment-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
   display: flex;
   align-items: flex-start;
   gap: 10px;
