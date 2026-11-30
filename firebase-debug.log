@@ -1,0 +1,17 @@
+[debug] [2026-11-30T16:12:44.894Z] ----------------------------------------------------------------------
+[debug] [2026-11-30T16:12:44.895Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\anima\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only functions:anti-spam --config .\anti-spam-server\firebase.json --project testo-movie-site --non-interactive
+[debug] [2026-11-30T16:12:44.895Z] CLI Version:   15.34.0
+[debug] [2026-11-30T16:12:44.895Z] Platform:      win32
+[debug] [2026-11-30T16:12:44.895Z] Node Version:  v24.22.1
+[debug] [2026-11-30T16:12:44.896Z] Detected Agent: antigravity
+[debug] [2026-11-30T16:12:44.896Z] Time:          Tue Dec 01 2026 01:12:44 GMT+0900 (日本標準時)
+[debug] [2026-11-30T16:12:44.896Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-30T16:12:46.327Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-30T16:12:46.327Z] > authorizing via signed-in user (onakinsikosiko1919@gmail.com)
+[debug] [2026-11-30T16:12:46.327Z] [iam] checking project testo-movie-site for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]
+[debug] [2026-11-30T16:12:46.336Z] Checked if tokens are valid: true, expires at: 1796058011938
+[debug] [2026-11-30T16:12:46.336Z] Checked if tokens are valid: true, expires at: 1796058011938
+[debug] [2026-11-30T16:12:46.337Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/testo-movie-site:testIamPermissions [none]
+[debug] [2026-11-30T16:12:46.337Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/testo-movie-site:testIamPermissions  x-goog-user-project=testo-movie-site
+[debug] [2026-11-30T16:12:46.337Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/testo-movie-site:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
