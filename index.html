@@ -5,7 +5,7 @@
   <!-- セキュリティ設定：scriptの本文を変更した場合は、script-srcのsha256ハッシュも再計算してください。
        HTMLだけで設定できないX-Frame-Options等の代わりに、無効なmetaタグは追加していません。 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-k9C7arie8kaVQckg2C6NCMt5dRNANCvDnX9WpLtFP0k=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
+    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-axf+EKunl1rZjyzpTrTUR2LzaWyBTF2FT1LPcZJfOdc=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
     script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' https: data: blob:;
@@ -5024,17 +5024,23 @@ async function uploadPut(ticketId,total,start,body,checkSession) {
  checkSession();
  const token=await auth.currentUser.getIdToken();checkSession();
  const appToken=await getSubmovieAppCheckToken();checkSession();
+ const op=body?'chunk':'status';
  return new Promise((resolve,reject)=>{
   const uri=new URL(UPLOAD_CHUNK_ENDPOINT);uri.searchParams.set('ticketId',ticketId);
-  uri.searchParams.set('op',body?'chunk':'status');if(body)uri.searchParams.set('start',String(start));
+  uri.searchParams.set('op',op);if(body)uri.searchParams.set('start',String(start));
   const xhr=new XMLHttpRequest();xhr.open('POST',uri.href);xhr.withCredentials=false;xhr.timeout=130000;
   xhr.setRequestHeader('Authorization','Bearer '+token);if(appToken)xhr.setRequestHeader('X-Firebase-AppCheck',appToken);xhr.setRequestHeader('Content-Type','application/octet-stream');
   xhr.onload=()=>{let value;try{value=JSON.parse(xhr.responseText);}catch{};
-   if(xhr.status!==200||!value||!Number.isSafeInteger(value.offset)||value.offset<0||value.offset>total)return reject(new Error(value?.error||t("動画を送信できませんでした。")));
+   if(xhr.status!==200||!value||!Number.isSafeInteger(value.offset)||value.offset<0||value.offset>total){
+    const err=new Error(value?.error||t("動画を送信できませんでした。"));
+    err.httpStatus=xhr.status;err.errorCode=value?.code||'http-error';
+    err.upstreamStatus=value?.upstreamStatus??null;err.op=op;err.start=start;
+    return reject(err);
+   }
    resolve(value.offset);
   };
-  xhr.onerror=()=>reject(new Error(t("動画送信の通信が途切れました。")));
-  xhr.ontimeout=()=>reject(new Error(t("動画送信がタイムアウトしました。")));
+  xhr.onerror=()=>{const err=new Error(t("動画送信の通信が途切れました。"));err.httpStatus=0;err.errorCode='xhr-network-error';err.op=op;err.start=start;reject(err);};
+  xhr.ontimeout=()=>{const err=new Error(t("動画送信がタイムアウトしました。"));err.httpStatus=0;err.errorCode='xhr-timeout';err.timeoutMs=xhr.timeout;err.op=op;err.start=start;reject(err);};
   xhr.send(body||null);
  });
 }
@@ -5046,27 +5052,107 @@ async function sendPrivateVideo(file,ticketId,checkSession,onProgress) {
   const end=Math.min(offset+chunkBytes,file.size),previous=offset;
   try {
    offset=await uploadPut(ticketId,file.size,offset,file.slice(offset,end),checkSession);
-   if(offset<=previous)throw new Error(t("動画の送信が進んでいません。"));
+   if(offset<=previous){const err=new Error(t("動画の送信が進んでいません。"));err.errorCode='offset-stalled';throw err;}
    failures=0;
   }catch(error){
-   if(++failures>3)throw new Error(t("動画の送信を再開できませんでした。通信状態を確認してから、保存を再度押してください。"));
+   console.warn('[upload] チャンク送信エラー:',{ticketId,offset,total:file.size,attempt:failures+1,httpStatus:error.httpStatus??null,upstreamStatus:error.upstreamStatus??null,code:error.errorCode||error.code||'',message:error.message});
+   if(++failures>3){
+    console.error('[upload] チャンク送信リトライ上限到達:',{ticketId,offset,total:file.size,httpStatus:error.httpStatus??null,upstreamStatus:error.upstreamStatus??null,code:error.errorCode||error.code||'',message:error.message});
+    const finalErr=new Error(t("動画の送信を再開できませんでした。通信状態を確認してから、保存を再度押してください。"));
+    finalErr.httpStatus=error.httpStatus??null;finalErr.upstreamStatus=error.upstreamStatus??null;finalErr.errorCode=error.errorCode||'chunk-retry-exhausted';
+    throw finalErr;
+   }
    await new Promise(resolve=>setTimeout(resolve,500*2**failures));checkSession();
    offset=await uploadPut(ticketId,file.size,0,null,checkSession);
   }
   onProgress(Math.floor(offset/file.size*100));
  }
 }
-function waitForVideoInspection(ticketId,uid) {
+function waitForVideoInspection(ticketId,uid,onStatus) {
  return new Promise((resolve,reject)=>{
-  let stop=()=>{},offAuth=()=>{},done=false;
-  const timer=setTimeout(()=>finish(new Error(t("検査はサーバーで続いています。完了した動画は一覧に表示されます。少し待って再読み込みしてください。"))),10*60*1000);
-  function finish(error,value){if(done)return;done=true;clearTimeout(timer);stop();offAuth();error?reject(error):resolve(value);}
-  stop=onSnapshot(doc(db,'videoUploadTickets',ticketId),snapshot=>{
+  let stop=()=>{},offAuth=()=>{},retryTimer=null,done=false,snapshotRetries=0,lastState=null;
+  const ticketRef=doc(db,'videoUploadTickets',ticketId);
+  const timeoutMs=15*60*1000;
+  const timer=setTimeout(()=>{
+   console.error('[upload] 動画の検査待機タイムアウト:',{ticketId,timeoutMs,lastState});
+   const err=new Error(t("検査はサーバーで続いています。完了した動画は一覧に表示されます。少し待って再読み込みしてください。"));
+   err.errorCode='inspection-wait-timeout';
+   finish(err);
+  },timeoutMs);
+  function finish(error,value){
+   if(done)return;done=true;
+   clearTimeout(timer);if(retryTimer)clearTimeout(retryTimer);
+   try{stop();}catch{}
+   try{offAuth();}catch{}
+   error?reject(error):resolve(value);
+  }
+  function handleSnapshot(snapshot){
+   if(done)return;
    if(auth.currentUser?.uid!==uid)return finish(new Error(t("ログイン状態が変わりました。")));
-   const state=snapshot.data();if(!snapshot.exists())return finish(new Error(t("投稿予約を確認できませんでした。")));
+   if(!snapshot.exists()){
+    console.error('[upload] 投稿予約ドキュメントが見つかりません:',{ticketId});
+    return finish(new Error(t("投稿予約を確認できませんでした。")));
+   }
+   const state=snapshot.data();
+   snapshotRetries=0;
+   lastState={
+    status:state.status||'',
+    validationAttempts:Number(state.validationAttempts)||0,
+    rejectionCode:state.rejectionCode||'',
+    rejectionStage:state.rejectionStage||'',
+    lastFailure:state.lastFailure||null
+   };
+   if(typeof onStatus==='function'){try{onStatus(state);}catch{}}
    if(state.status==='ready')finish(null,state.publishedObjectName);
-   else if(state.status==='rejected')finish(new Error(state.rejectionMessage||t("動画の形式を確認できませんでした。")));
-  },()=>finish(new Error(t("動画の検査状況を取得できませんでした。ルールの更新と通信を確認してください。"))));
+   else if(state.status==='rejected'){
+    const detail={
+     ticketId,
+     status:state.status,
+     rejectionCode:state.rejectionCode||state.lastFailure?.reason||'unknown',
+     rejectionStage:state.rejectionStage||state.lastFailure?.stage||'unknown',
+     validationAttempts:Number(state.validationAttempts)||0,
+     lastFailure:state.lastFailure||null,
+     rejectionMessage:state.rejectionMessage||''
+    };
+    console.error('[upload] 動画の検査が拒否されました:',detail);
+    const err=new Error(state.rejectionMessage||t("動画の形式を確認できませんでした。"));
+    err.errorCode=detail.rejectionCode;
+    err.inspectionDetail=detail;
+    finish(err);
+   }
+  }
+  function subscribe(){
+   if(done)return;
+   stop=onSnapshot(ticketRef,handleSnapshot,snapError=>{
+    if(done)return;
+    const code=snapError?.code||'';
+    const message=snapError?.message||'';
+    try{stop();}catch{}
+    stop=()=>{};
+    const fatal=['permission-denied','unauthenticated'].includes(code);
+    if(!fatal&&snapshotRetries<3){
+     snapshotRetries++;
+     console.warn('[upload] 検査状況の監視エラー（再接続を試行）:',{ticketId,retry:snapshotRetries,code,message});
+     retryTimer=setTimeout(async ()=>{
+      if(done)return;
+      try{
+       const snap=await getDoc(ticketRef);
+       handleSnapshot(snap);
+       if(!done)subscribe();
+      }catch(pollError){
+       console.warn('[upload] 検査状況の再確認失敗:',{ticketId,retry:snapshotRetries,code:pollError?.code||'',message:pollError?.message||''});
+       if(!done)subscribe();
+      }
+     },1500*snapshotRetries);
+     return;
+    }
+    console.error('[upload] 動画の検査状況取得失敗:',{ticketId,code,message,retries:snapshotRetries});
+    const err=new Error(t("動画の検査状況を取得できませんでした。ルールの更新と通信を確認してください。"));
+    err.errorCode=code||'snapshot-error';
+    finish(err);
+   });
+  }
+  subscribe();
   offAuth=onAuthStateChanged(auth,user=>{if(user?.uid!==uid)finish(new Error(t("ログイン状態が変わりました。")));});
  });
 }
@@ -10971,7 +11057,12 @@ mainVideo.addEventListener('emptied', () => {
 
         try {
           saveBtn.textContent=t("動画の形式と長さを確認中…");
-          const publishedName=await waitForVideoInspection(uploadGrant.ticketId,uploadUser.uid);
+          const publishedName=await waitForVideoInspection(uploadGrant.ticketId,uploadUser.uid,state=>{
+            const attempts=Number(state?.validationAttempts)||0;
+            if(state?.status==='validating'&&attempts>=2){
+              saveBtn.textContent=t("動画の形式と長さを確認中…")+` (${attempts}/3)`;
+            }
+          });
           checkUploadSession();
           const uploadedRef = ref(storage,publishedName);
           const [downloadURL, savedMetadata] = await Promise.all([
@@ -10997,6 +11088,17 @@ mainVideo.addEventListener('emptied', () => {
           }
           await loadVideoList();
         } catch (error) {
+          console.error('[upload] 動画の検査・公開処理失敗:',{
+            ticketId:uploadGrant.ticketId,
+            fileName:uploadFile.name,
+            fileSize:uploadFile.size,
+            fileType:uploadFile.type,
+            code:error.errorCode||error.code||error.inspectionDetail?.rejectionCode||'',
+            stage:error.inspectionDetail?.rejectionStage||'',
+            httpStatus:error.inspectionDetail?.lastFailure?.httpStatus??null,
+            detail:error.inspectionDetail||null,
+            message:error.message
+          });
           showGuardNotice(saveBtn,{message:error.message||t("動画の検査状況を確認できませんでした。")});
         }
       } catch (error) {

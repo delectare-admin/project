@@ -31,7 +31,12 @@ async function validateThumbnail(bucket,uid,value,previous='') {
  if(url.protocol!=='https:'||url.hostname!=='firebasestorage.googleapis.com'||url.username||url.password||!url.pathname.startsWith(prefix))throw fail('このサイトに保存したサムネイルを選んでください。');
  let name;try{name=decodeURIComponent(url.pathname.slice(prefix.length));}catch{throw fail('サムネイルを確認してください。');}
  if(!name.startsWith('thumbnails/'))throw fail('サムネイルの保存先を確認してください。');
- const [metadata]=await bucket.file(name).getMetadata();
+ let metadata;
+ try { [metadata]=await bucket.file(name).getMetadata(); }
+ catch(error) {
+  if(Number(error?.code)===404)throw fail('指定されたサムネイルが見つかりませんでした。選び直してください。');
+  throw error;
+ }
  if(metadata.metadata?.uploaderUid!==uid||!/^image\/(jpeg|png|webp|gif)$/.test(metadata.contentType||''))throw fail('自分のサムネイルだけ指定できます。');
 }
 module.exports={cleanDetails,validateThumbnail};

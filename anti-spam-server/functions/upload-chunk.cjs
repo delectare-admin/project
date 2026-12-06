@@ -4,7 +4,7 @@
 const CHUNK_BYTES=4*1024*1024;
 function createChunkHandler({db,bucket,getAuth,checkApp,fetchImpl=fetch}) {
  return async (request,response)=>{
-  const fail=(code,message)=>response.status(code).json({error:message});
+  const fail=(code,message,extra={})=>response.status(code).json({error:message,...extra});
   try {
    if(request.method!=='POST')return fail(405,'POSTで送信してください。');
    if(typeof checkApp!=='function'||!await checkApp(request))return fail(401,'安全性を確認できませんでした。ページを再読み込みしてください。');
@@ -38,11 +38,19 @@ function createChunkHandler({db,bucket,getAuth,checkApp,fetchImpl=fetch}) {
     const saved=result.headers.get('Range');
     if(!saved)offset=0;else{const m=/^bytes=0-(\d+)$/.exec(saved);offset=m?Number(m[1])+1:NaN;}
     if(!Number.isSafeInteger(offset)||offset<0||offset>ticket.size)throw new Error('invalid-offset');
-   }else{return fail(result.status===404||result.status===410?410:503,'動画を送信できませんでした。通信状態を確認して再試行してください。');}
+   }else{
+    console.error('upload_chunk_gcs_status',{ticketId:id,op,upstreamStatus:result.status});
+    if(result.body)await result.body.cancel().catch(()=>{});
+    return fail(result.status===404||result.status===410?410:503,'動画を送信できませんでした。通信状態を確認して再試行してください。',{code:'gcs-upload-status',upstreamStatus:result.status});
+   }
    // Never return the GCS response body or headers (they can contain session tokens).
    if(result.body)await result.body.cancel();
    return response.json({offset,complete});
-  }catch{return fail(503,'動画送信を再開できませんでした。少し待って再試行してください。');}
+  }catch(error){
+   const errCode=error?.name==='TimeoutError'?'gcs-upload-timeout':String(error?.code||error?.name||'chunk-error').replace(/[^A-Za-z0-9_.:-]/g,'').slice(0,64);
+   console.error('upload_chunk_exception',{code:errCode,message:String(error?.message||'').slice(0,300)});
+   return fail(503,'動画送信を再開できませんでした。少し待って再試行してください。',{code:errCode});
+  }
  };
 }
 module.exports={CHUNK_BYTES,createChunkHandler};

@@ -17,31 +17,73 @@ const {createHash,randomUUID}=require('node:crypto');
 initializeApp();
 const BUCKET='testo-movie-site.firebasestorage.app';
 const REGION='us-east1';
-const options={region:REGION,memory:'1GiB',cpu:1,timeoutSeconds:540,
+const options={region:REGION,memory:'2GiB',cpu:1,timeoutSeconds:540,
   minInstances:0,maxInstances:1,concurrency:1};
-const validateOptions={...options,memory:'2GiB'};
+const validateOptions={...options,memory:'4GiB',cpu:2,maxInstances:2};
 const FASTSTART_MAX_BYTES=256*1024*1024;
+const FASTSTART_BUDGET_MS=240000;
+const VALIDATION_LEASE_MS=10*60*1000;
 const ffmpeg=path.join(__dirname,'.media-bin','ffmpeg');
 const ffprobe=path.join(__dirname,'.media-bin','ffprobe');
 const {getFirestore,FieldValue}=require('firebase-admin/firestore');
 const {MAX_VIDEO_BYTES,POLICY_VERSION,validateProbe,invalid:invalidUpload}=require('./upload-policy.cjs');
 const {cleanDetails,validateThumbnail}=require('./video-metadata.cjs');
-function runMediaTool(binary,args,timeoutMs=95000) {
+function runMediaTool(binary,args,timeoutMs=150000) {
  return new Promise((resolve,reject)=>{
   const child=spawn(binary,args,{stdio:['ignore','pipe','pipe'],shell:false});
-  let stdout='',stderr='',timedOut=false,settled=false;
+  let stdout='',stderr='',timedOut=false,overflow=false,settled=false;
+  const started=Date.now();
   const timer=setTimeout(()=>{timedOut=true;child.kill('SIGKILL');},timeoutMs);
-  child.stdout.on('data',data=>{stdout+=data.toString();if(stdout.length>1024*1024)child.kill('SIGKILL');});
+  function fail(message,code='',signal=''){
+   if(settled)return;settled=true;clearTimeout(timer);
+   const error=new Error(message);
+   error.ffmpegCode=code;error.ffmpegSignal=signal||'';
+   error.elapsedMs=Date.now()-started;
+   error.detail=stderr.replace(/https?:\/\/[^\s]+/g,'<media>').slice(-2000);
+   reject(error);
+  }
+  child.stdout.on('data',data=>{
+   stdout+=data.toString();
+   if(stdout.length>1024*1024&&!overflow){overflow=true;child.kill('SIGKILL');}
+  });
   child.stderr.on('data',data=>{stderr=(stderr+data.toString()).slice(-24000);});
-  function fail(message){if(settled)return;settled=true;clearTimeout(timer);const error=new Error(message);reject(error);}
-  child.once('error',()=>fail('media-tool-start-failed'));
+  child.once('error',err=>fail('media-tool-start-failed',err?.code||'',''));
   child.once('close',(code,signal)=>{
-   if(timedOut)return fail('media-tool-timeout');
-   if(signal)return fail('media-tool-crashed');
-   if(code!==0)return fail('media-decode-failed');
-   if(settled)return;settled=true;clearTimeout(timer);resolve({stdout,stderr});
+   if(settled)return;
+   if(timedOut)return fail('media-tool-timeout',code??'',signal||'');
+   if(overflow)return fail('media-tool-output-too-large',code??'',signal||'');
+   if(signal)return fail('media-tool-crashed',code??'',signal);
+   if(code!==0)return fail('media-decode-failed',code??'','');
+   settled=true;clearTimeout(timer);resolve({stdout,stderr,elapsedMs:Date.now()-started});
   });
  });
+}
+function extractHttpStatus(error) {
+ const candidates=[error?.code,error?.status,error?.statusCode,error?.response?.status];
+ for(const c of candidates){
+  const n=Number(c);
+  if(Number.isInteger(n)&&n>=100&&n<=599)return n;
+ }
+ return null;
+}
+function classifyInspectionFailure(error,stage,attempt,upstreamError=null) {
+ const httpStatus=extractHttpStatus(error)??extractHttpStatus(upstreamError);
+ const rawCode=error?.code??error?.ffmpegCode??upstreamError?.code??error?.name??'';
+ const code=String(rawCode).replace(/[^A-Za-z0-9_.:-]/g,'').slice(0,64);
+ const signal=String(error?.ffmpegSignal||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,32);
+ let reason='internal-error';
+ if(error?.invalidUpload)reason=error.reasonCode||'invalid-upload';
+ else if(error?.name==='TimeoutError'||code==='ABORT_ERR')reason=stage==='download'?'download-timeout':'operation-timeout';
+ else if(['media-decode-failed','media-tool-timeout','media-tool-crashed','media-tool-start-failed','media-tool-output-too-large','publication-conflict','video-size-invalid'].includes(error?.message))reason=error.message;
+ else if(httpStatus)reason='upstream-http-'+httpStatus;
+ else if(code)reason='error-'+code.toLowerCase();
+ const publicFailure={stage:String(stage||'unknown').slice(0,32),reason:reason.slice(0,64),code,httpStatus,signal,attempt:Number(attempt)||0,at:Date.now()};
+ const serverDetails={...publicFailure,message:String(error?.message||'').slice(0,500),elapsedMs:Number.isFinite(error?.elapsedMs)?error.elapsedMs:null,detail:String(error?.detail||'').slice(0,2000)};
+ if(upstreamError){
+  serverDetails.upstreamCode=String(upstreamError.code||upstreamError.name||'').slice(0,64);
+  serverDetails.upstreamMessage=String(upstreamError.message||'').slice(0,300);
+ }
+ return {publicFailure,serverDetails};
 }
 
 function jobKey(name,generation) {
@@ -61,7 +103,7 @@ function runFFmpeg(args,allowProbeExit=false) {
     const child=spawn(ffmpeg,args,{stdio:['ignore','ignore','pipe'],shell:false});
     let stderr='',timedOut=false,settled=false;
     const started=Date.now();
-    const timer=setTimeout(() => { timedOut=true; child.kill('SIGKILL'); },95000);
+    const timer=setTimeout(() => { timedOut=true; child.kill('SIGKILL'); },150000);
     const fail=(message,code,signal) => {
       if (settled) return; settled=true; clearTimeout(timer);
       const error=new Error(message);
@@ -107,11 +149,12 @@ async function createVideoInput(sourceFile,metadata,directory,maxLocalBytes=128*
   // /tmp uses instance memory. Small files are fully downloaded; large files use range reads.
   if (size<=maxLocalBytes) {
     const local=path.join(directory,'source-video');
-    await pipeline(sourceFile.createReadStream(),createWriteStream(local),{signal:AbortSignal.timeout(100000)});
-    return {source:local,options:['-protocol_whitelist','file'],mode:'local-file',close:async()=>{}};
+    await pipeline(sourceFile.createReadStream(),createWriteStream(local),{signal:AbortSignal.timeout(180000)});
+    return {source:local,options:['-protocol_whitelist','file'],mode:'local-file',
+      getRangeError:()=>null,getUpstreamError:()=>null,close:async()=>{}};
   }
   const pathname='/media/'+randomUUID();
-  const streams=new Set(); let readBytes=0;
+  const streams=new Set(); let readBytes=0,rangeLimitError=null,lastUpstreamError=null;
   const server=createServer((request,response) => {
     if (request.url!==pathname) { response.writeHead(404); response.end(); return; }
     if (!['GET','HEAD'].includes(request.method)) { response.writeHead(405); response.end(); return; }
@@ -124,16 +167,25 @@ async function createVideoInput(sourceFile,metadata,directory,maxLocalBytes=128*
     if (request.method==='HEAD') { response.end(); return; }
     const stream=sourceFile.createReadStream({start:range.start,end:range.end,validation:false});
     streams.add(stream);
-    stream.on('data',chunk=>{readBytes+=chunk.length;if(readBytes>512*1024*1024)stream.destroy(invalidUpload('動画の解析量が上限を超えました。MP4に変換してから投稿してください。'));});
-    response.setTimeout(25000,() => response.destroy());
+    stream.on('data',chunk=>{
+      readBytes+=chunk.length;
+      if(readBytes>512*1024*1024&&!rangeLimitError){
+        rangeLimitError=invalidUpload('動画の解析量が上限を超えました。MP4に変換してから投稿してください。');
+        rangeLimitError.reasonCode='range-limit-exceeded';
+        stream.destroy(rangeLimitError);
+      }
+    });
+    stream.on('error',err=>{if(!err?.invalidUpload)lastUpstreamError=err;});
+    response.setTimeout(60000,() => response.destroy());
     const dispose=() => { streams.delete(stream); if (!stream.destroyed) stream.destroy(); };
     response.once('close',dispose); request.once('aborted',dispose);
-    pipeline(stream,response).catch(() => {}).finally(dispose);
+    pipeline(stream,response).catch(err => { if(err&&!err.invalidUpload&&!lastUpstreamError)lastUpstreamError=err; }).finally(dispose);
   });
   server.on('clientError',(_error,socket) => socket.destroy());
   await new Promise((resolve,reject) => { server.once('error',reject); server.listen(0,'127.0.0.1',resolve); });
   return {source:`http://127.0.0.1:${server.address().port}${pathname}`,
-    options:['-protocol_whitelist','http,tcp','-http_proxy','','-rw_timeout','25000000'],mode:'sdk-range',
+    options:['-protocol_whitelist','http,tcp','-http_proxy','','-rw_timeout','60000000'],mode:'sdk-range',
+    getRangeError:()=>rangeLimitError,getUpstreamError:()=>lastUpstreamError,
     close:async() => {
       for (const stream of streams) stream.destroy();
       await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
@@ -327,7 +379,7 @@ async function tryFaststartMp4(sourcePath,outputPath,sourceSize,expectedDuration
   await runMediaTool(ffmpeg,['-hide_banner','-loglevel','error','-nostdin',
     '-protocol_whitelist','file',...formatArgs,'-i',sourcePath,
     '-map','0:V:0','-map','0:a?','-sn','-dn','-c','copy',
-    '-movflags','+faststart','-f','mp4','-y',outputPath],120000);
+    '-movflags','+faststart','-f','mp4','-y',outputPath],180000);
   const outInfo=await stat(outputPath);
   if (!outInfo.isFile() || outInfo.size<=0 || outInfo.size>MAX_VIDEO_BYTES ||
       outInfo.size<Math.floor(sourceSize*0.5) || outInfo.size>Math.ceil(sourceSize*1.1)+2*1024*1024) {
@@ -354,7 +406,7 @@ async function inspectPrivateUpload(name,generation) {
     logger.warn('upload-validation-no-ticket',{name});return 'ignored';
   }
   const database=getFirestore(),ticketRef=database.doc('videoUploadTickets/'+ticketId),lease=randomUUID();
-  let ticket;
+  let ticket,attemptNumber=0,exhaustedFailure=null;
   const acquired=await database.runTransaction(async tx=>{
     const snapshot=await tx.get(ticketRef);if(!snapshot.exists)return false;
     ticket=snapshot.data();
@@ -367,14 +419,40 @@ async function inspectPrivateUpload(name,generation) {
     const now=Date.now();
     if(ticket.status==='validating'&&Number(ticket.validationLeaseUntil)>now)return 'busy';
     const attempts=Number(ticket.validationAttempts)||0;
-    if(attempts>=3){tx.update(ticketRef,{status:'rejected',active:false,rejectionMessage:'動画の検査を完了できませんでした。形式や通信を確認して、もう一度投稿してください。'});return 'exhausted';}
-    tx.update(ticketRef,{status:'validating',validationAttempts:attempts+1,validationLease:lease,validationLeaseUntil:now+11*60*1000});
+    if(attempts>=3){
+      const hadFreshFailure=ticket.lastFailure&&Number(ticket.lastFailure.attempt)>=attempts;
+      exhaustedFailure=hadFreshFailure?ticket.lastFailure:{
+        stage:ticket.lastFailure?.stage||'unknown',
+        reason:'worker-interrupted-or-timeout',
+        code:'LEASE_EXPIRED_NO_CATCH',
+        httpStatus:null,
+        signal:'',
+        attempt:attempts,
+        at:now
+      };
+      tx.update(ticketRef,{
+        status:'rejected',
+        active:false,
+        rejectionMessage:'動画の検査を完了できませんでした。形式や通信を確認して、もう一度投稿してください。',
+        rejectionCode:'validation-attempts-exhausted',
+        rejectionStage:exhaustedFailure.stage||'unknown',
+        lastFailure:exhaustedFailure
+      });
+      return 'exhausted';
+    }
+    attemptNumber=attempts+1;
+    tx.update(ticketRef,{status:'validating',validationAttempts:attemptNumber,validationLease:lease,validationLeaseUntil:now+VALIDATION_LEASE_MS});
     return true;
   });
-  if(acquired==='exhausted'){await stageFile.delete({ifGenerationMatch:String(generation)}).catch(()=>{});return 'rejected';}
+  if(acquired==='exhausted'){
+    logger.error('upload-validation-exhausted',{name,ticketId,size:ticket?.size||0,attempts:Number(ticket?.validationAttempts)||0,lastFailure:exhaustedFailure});
+    await stageFile.delete({ifGenerationMatch:String(generation)}).catch(()=>{});
+    return 'rejected';
+  }
   if(acquired==='busy')throw new Error('validation-busy');
   if(!acquired)return 'skip';
-  let directory,input;
+  let directory,input,stage='validate-size',inputMode='';
+  const startedAt=Date.now();
   const finish=async fields=>database.runTransaction(async tx=>{
     const current=await tx.get(ticketRef);
     if(!current.exists||current.data().validationLease!==lease)return false;
@@ -383,13 +461,18 @@ async function inspectPrivateUpload(name,generation) {
   try {
     if(!Number.isSafeInteger(ticket.size)||ticket.size<=0||ticket.size>MAX_VIDEO_BYTES)throw invalidUpload('動画は1本256GB以下にしてください。');
     // Copy metadata only after validation; never copy client-supplied download tokens or HLS URLs.
+    stage='validate-details';
     const raw=metadata.metadata||{};
     const allowed={};for(const key of ['interactionSettingsVersion','title','desc','category','thumbUrl','mutedCommentWords','danmakuEnabled','commentsEnabled','dislikesEnabled','visibility'])if(raw[key]!==undefined)allowed[key]=raw[key];
     const details=cleanDetails(allowed,true);
+    stage='validate-thumbnail';
     await validateThumbnail(bucket,ticket.uid,details.thumbUrl||'');
+    stage='download';
     directory=await mkdtemp(path.join(tmpdir(),'submovie-inspect-'));
     const maxLocalBytes=ticket.contentType==='video/mp4'&&ticket.size<=FASTSTART_MAX_BYTES?FASTSTART_MAX_BYTES:128*1024*1024;
     input=await createVideoInput(stageFile,metadata,directory,maxLocalBytes);
+    inputMode=input.mode;
+    stage='probe';
     const format=['-format_whitelist','mov,matroska,webm,avi,flv,mpeg,mpegts,ogg,asf'];
     const probeText=await runMediaTool(ffprobe,['-v','error',...input.options,...format,
       '-probesize','33554432','-analyzeduration','10000000','-show_entries',
@@ -397,6 +480,7 @@ async function inspectPrivateUpload(name,generation) {
       '-of','json',input.source]);
     let probe;try{probe=JSON.parse(probeText.stdout);}catch{throw invalidUpload('動画の形式を確認できませんでした。');}
     const info=validateProbe(probe);
+    stage='extract';
     const preview=path.join(directory,'verified-frame.jpg');
     await runMediaTool(ffmpeg,['-hide_banner','-loglevel','error','-nostdin',...input.options,...format,
       '-probesize','33554432','-analyzeduration','10000000','-threads','1','-i',input.source,
@@ -404,27 +488,35 @@ async function inspectPrivateUpload(name,generation) {
       '-vf','scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2',
       '-threads','1','-y',preview]);
     const image=await readFile(preview);if(!image.length||image.length>2*1024*1024)throw invalidUpload('動画の映像を確認できませんでした。');
+    stage='faststart';
     let faststartPath='';
     if(input.mode==='local-file'&&ticket.size<=FASTSTART_MAX_BYTES&&isMp4Probe(ticket.contentType,probe)) {
-      try {
-        if(await needsMp4Faststart(input.source)) {
-          const candidate=path.join(directory,'faststart.mp4');
-          const outBytes=await tryFaststartMp4(input.source,candidate,ticket.size,info.duration,format);
-          faststartPath=candidate;
-          await rm(input.source,{force:true}).catch(()=>{});
-          logger.info('upload-faststart-applied',{name,sourceBytes:ticket.size,outputBytes:outBytes});
+      const elapsedBeforeFaststart=Date.now()-startedAt;
+      if(elapsedBeforeFaststart>FASTSTART_BUDGET_MS) {
+        logger.warn('upload-faststart-skipped-budget',{name,ticketId,size:ticket.size,elapsedMs:elapsedBeforeFaststart});
+      } else {
+        try {
+          if(await needsMp4Faststart(input.source)) {
+            const candidate=path.join(directory,'faststart.mp4');
+            const outBytes=await tryFaststartMp4(input.source,candidate,ticket.size,info.duration,format);
+            faststartPath=candidate;
+            await rm(input.source,{force:true}).catch(()=>{});
+            logger.info('upload-faststart-applied',{name,ticketId,sourceBytes:ticket.size,outputBytes:outBytes,elapsedMs:Date.now()-startedAt});
+          }
+        } catch(error) {
+          await rm(path.join(directory,'faststart.mp4'),{force:true}).catch(()=>{});
+          logger.warn('upload-faststart-fallback',{name,ticketId,size:ticket.size,reason:error.message||'unknown',code:error.ffmpegCode??error.code??'',signal:error.ffmpegSignal||'',elapsedMs:error.elapsedMs??null,detail:error.detail||''});
         }
-      } catch(error) {
-        await rm(path.join(directory,'faststart.mp4'),{force:true}).catch(()=>{});
-        logger.warn('upload-faststart-fallback',{name,reason:error.message||'unknown'});
       }
     }
+    stage='profile';
     const profile=await database.doc('users/'+ticket.uid).get();
     const author=String(profile.data()?.channelName||'ユーザー').slice(0,200);
     const finalMetadata={...details,visibility:details.visibility||'public',uploaderUid:ticket.uid,uploaderName:author,uploadTicketId:ticketId,
       uploadValidation:'ready',validatedDuration:String(info.duration),validatedPolicyVersion:String(POLICY_VERSION),firebaseStorageDownloadTokens:randomUUID()};
     const current=await ticketRef.get();
     if(!current.exists||!current.data().active||current.data().validationLease!==lease)return 'cancelled';
+    stage='publish';
     const destination=bucket.file(ticket.publishedObjectName);
     const publishCopy=()=>stageFile.copy(destination,{preconditionOpts:{ifGenerationMatch:0},
       contentType:ticket.contentType,cacheControl:'public,max-age=3600',metadata:finalMetadata
@@ -437,7 +529,7 @@ async function inspectPrivateUpload(name,generation) {
         });
       } catch(error) {
         if(Number(error.code)===412)throw error;
-        logger.warn('upload-faststart-upload-fallback',{name,code:error.code||'',reason:error.message||'unknown'});
+        logger.warn('upload-faststart-upload-fallback',{name,ticketId,code:error.code||'',httpStatus:extractHttpStatus(error),reason:error.message||'unknown'});
         await publishCopy();
       }
     };
@@ -449,20 +541,35 @@ async function inspectPrivateUpload(name,generation) {
       const [existing]=await destination.getMetadata();
       if(existing.metadata?.uploadTicketId!==ticketId||existing.metadata?.uploadValidation!=='ready')throw new Error('publication-conflict');
     }
-    await finish({status:'ready',durationSeconds:info.duration,publishedAt:FieldValue.serverTimestamp()});
+    stage='finalize';
+    await finish({status:'ready',durationSeconds:info.duration,publishedAt:FieldValue.serverTimestamp(),lastFailure:FieldValue.delete()});
     await database.doc('videoUploadSessions/'+ticketId).delete().catch(()=>{});
     // Generation pinning prevents deletion of any replacement object.
     await stageFile.delete({ifGenerationMatch:String(generation)}).catch(error=>{if(Number(error.code)!==404)logger.warn('upload-stage-cleanup',{code:error.code||''});});
     return 'ready';
   } catch(error) {
-    const rejected=!!error.invalidUpload||['media-decode-failed','media-tool-timeout','media-tool-crashed'].includes(error.message);
+    const rangeError=input?.getRangeError?.();
+    const effectiveError=rangeError||error;
+    const upstreamError=input?.getUpstreamError?.()||null;
+    const rejected=!!effectiveError.invalidUpload||['media-decode-failed','media-tool-timeout','media-tool-crashed','media-tool-output-too-large'].includes(effectiveError.message);
+    const {publicFailure,serverDetails}=classifyInspectionFailure(effectiveError,stage,attemptNumber,upstreamError);
     if(rejected) {
-      await finish({status:'rejected',active:false,rejectionMessage:error.invalidUpload?error.message:'動画を安全に読み取れませんでした。MP4などに変換してから投稿してください。'});
+      await finish({
+        status:'rejected',
+        active:false,
+        rejectionMessage:effectiveError.invalidUpload?effectiveError.message:'動画を安全に読み取れませんでした。MP4などに変換してから投稿してください。',
+        rejectionCode:publicFailure.reason,
+        rejectionStage:publicFailure.stage,
+        lastFailure:publicFailure
+      });
       await database.doc('videoUploadSessions/'+ticketId).delete().catch(()=>{});
       await stageFile.delete({ifGenerationMatch:String(generation)}).catch(()=>{});
-      logger.warn('upload-rejected',{name,reason:error.invalidUpload?'policy':error.message});return 'rejected';
+      logger.warn('upload-rejected',{name,ticketId,size:ticket?.size||0,mode:inputMode,totalElapsedMs:Date.now()-startedAt,...serverDetails});
+      return 'rejected';
     }
-    await finish({status:'uploading'});logger.error('upload-inspection-retry',{name,code:error.code||'',reason:error.message||''});throw error;
+    await finish({status:'uploading',lastFailure:publicFailure});
+    logger.error('upload-inspection-retry',{name,ticketId,size:ticket?.size||0,mode:inputMode,totalElapsedMs:Date.now()-startedAt,...serverDetails});
+    throw effectiveError;
   } finally {
     if(input)await input.close();
     if(directory)await rm(directory,{recursive:true,force:true});
