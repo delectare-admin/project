@@ -12,6 +12,7 @@
     "firebase-functions": "7.4.0"
   },
   "scripts": {
+    "postinstall": "node build-media-tools.cjs",
     "gcp-build": "node build-media-tools.cjs"
   }
 }

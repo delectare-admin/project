@@ -26,9 +26,32 @@ function download(url,target,redirects=0) {
   });req.setTimeout(180000,()=>req.destroy(new Error('メディアツールの取得がタイムアウトしました。')));req.on('error',reject);
  });
 }
+function hasVerifiedTools(dir) {
+ try {
+  const meta=JSON.parse(fs.readFileSync(path.join(dir,'BUILD-SOURCE.json'),'utf8'));
+  if(meta?.sha256!==SOURCE.sha256||meta?.version!==SOURCE.version)return false;
+  for(const name of ['ffmpeg','ffprobe']) {
+   const bin=path.join(dir,name);
+   if(!fs.statSync(bin).isFile())return false;
+   fs.accessSync(bin,fs.constants.X_OK);
+   const version=spawnSync(bin,['-version'],{encoding:'utf8',shell:false,timeout:15000});
+   if(version.status!==0||!version.stdout.startsWith(name+' version '+SOURCE.version))return false;
+  }
+  return true;
+ } catch {
+  return false;
+ }
+}
 async function main() {
- if(process.platform!=='linux'||process.arch!=='x64')throw new Error('この処理はFirebaseのLinux x64ビルド環境で実行してください。Windowsで手動実行する必要はありません。');
+ if(process.platform!=='linux'||process.arch!=='x64'){
+  console.log(`メディアツールの取得をスキップしました（対象環境: linux/x64、現在: ${process.platform}/${process.arch}）。Cloud Functions のビルド時に自動取得されます。`);
+  return;
+ }
  const dir=path.join(__dirname,'.media-bin'),archive=path.join(__dirname,'.media-download.tar.xz');
+ if(hasVerifiedTools(dir)){
+  console.log('検証済みFFmpeg / FFprobe 8.1.3は既に準備済みのためスキップしました。');
+  return;
+ }
  if(fs.existsSync(dir))fs.rmSync(dir,{recursive:true,force:true});
  fs.rmSync(archive,{force:true});fs.mkdirSync(dir);
  try {
@@ -38,7 +61,7 @@ async function main() {
   // The entire immutable archive has been authenticated; extract only these exact files.
   for(const name of ['ffmpeg','ffprobe']) {
    const result=spawnSync('tar',['--no-same-owner','--no-same-permissions','-xJf',archive,'-C',dir,'--strip-components=2',SOURCE.directory+'/bin/'+name],{encoding:'utf8',shell:false,timeout:180000});
-   if(result.status!==0)throw new Error('検証済みメディアツールの展開に失敗しました。');
+   if(result.status!==0)throw new Error('検証済みメディアツールの展開に失敗しました。'+(result.stderr?' '+result.stderr.trim().slice(0,300):''));
    fs.chmodSync(path.join(dir,name),0o755);
    const version=spawnSync(path.join(dir,name),['-version'],{encoding:'utf8',shell:false,timeout:15000});
    if(version.status!==0||!version.stdout.startsWith(name+' version '+SOURCE.version))throw new Error('メディアツールのバージョン確認に失敗しました。');
