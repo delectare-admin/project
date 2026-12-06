@@ -6,7 +6,7 @@ const {onObjectFinalized}=require('firebase-functions/v2/storage');
 const {onSchedule}=require('firebase-functions/v2/scheduler');
 const logger=require('firebase-functions/logger');
 const {spawn}=require('node:child_process');
-const {createWriteStream,accessSync,chmodSync,constants:fsConstants,copyFileSync,mkdirSync,renameSync,statSync,unlinkSync}=require('node:fs');
+const {createWriteStream,accessSync,chmodSync,constants:fsConstants,copyFileSync,existsSync,mkdirSync,renameSync,statSync,unlinkSync}=require('node:fs');
 const {createServer}=require('node:http');
 const {pipeline}=require('node:stream/promises');
 // Local media input / accurate failure reporting v2
@@ -23,6 +23,10 @@ const validateOptions={...options,memory:'4GiB',cpu:2,maxInstances:2};
 const FASTSTART_MAX_BYTES=256*1024*1024;
 const FASTSTART_BUDGET_MS=240000;
 const VALIDATION_LEASE_MS=10*60*1000;
+function checkPathExists(filePath) {
+  if (!filePath||typeof filePath!=='string') return false;
+  try { return existsSync(filePath); } catch { return false; }
+}
 function loadStaticBinaryPath(moduleName,prop='') {
   try {
     const loaded=require(moduleName);
@@ -101,6 +105,7 @@ function runMediaTool(binary,args,timeoutMs=150000) {
    const error=new Error(message);
    error.ffmpegCode=code;error.ffmpegSignal=signal||'';
    error.command=String(binary||'');
+   error.commandExists=checkPathExists(binary);
    error.elapsedMs=Date.now()-started;
    error.detail=stderr.replace(/https?:\/\/[^\s]+/g,'<media>').slice(-2000);
    reject(error);
@@ -143,6 +148,7 @@ function classifyInspectionFailure(error,stage,attempt,upstreamError=null) {
  const publicFailure={stage:String(stage||'unknown').slice(0,32),reason:reason.slice(0,64),code,httpStatus,signal,attempt:Number(attempt)||0,at:Date.now()};
  const serverDetails={...publicFailure,message:String(error?.message||'').slice(0,500),elapsedMs:Number.isFinite(error?.elapsedMs)?error.elapsedMs:null,detail:String(error?.detail||'').slice(0,2000)};
  if(error?.command)serverDetails.command=String(error.command).slice(0,500);
+ if(typeof error?.commandExists==='boolean')serverDetails.commandExists=error.commandExists;
  if(upstreamError){
   serverDetails.upstreamCode=String(upstreamError.code||upstreamError.name||'').slice(0,64);
   serverDetails.upstreamMessage=String(upstreamError.message||'').slice(0,300);
@@ -173,6 +179,7 @@ function runFFmpeg(args,allowProbeExit=false) {
       const error=new Error(message);
       error.ffmpegCode=code; error.ffmpegSignal=signal || '';
       error.command=String(ffmpeg || '');
+      error.commandExists=checkPathExists(ffmpeg);
       error.elapsedMs=Date.now()-started;
       error.detail=stderr.replace(/https?:\/\/[^\s]+/g,'<media>').slice(-2000);
       reject(error);
@@ -192,6 +199,7 @@ function thumbnailErrorDetails(error) {
   return {reason:error.message || 'unknown',code:error.code || '',stage:error.thumbnailStage || '',
     ffmpegCode:error.ffmpegCode ?? '',signal:error.ffmpegSignal || '',
     ...(error.command ? {command:String(error.command).slice(0,500)} : {}),
+    ...(typeof error.commandExists==='boolean' ? {commandExists:error.commandExists} : {}),
     detail:error.detail || ''};
 }
 
@@ -572,7 +580,7 @@ async function inspectPrivateUpload(name,generation) {
           }
         } catch(error) {
           await rm(path.join(directory,'faststart.mp4'),{force:true}).catch(()=>{});
-          logger.warn('upload-faststart-fallback',{name,ticketId,size:ticket.size,reason:error.message||'unknown',code:error.ffmpegCode??error.code??'',signal:error.ffmpegSignal||'',...(error.command?{command:String(error.command).slice(0,500)}:{}),elapsedMs:error.elapsedMs??null,detail:error.detail||''});
+          logger.warn('upload-faststart-fallback',{name,ticketId,size:ticket.size,reason:error.message||'unknown',code:error.ffmpegCode??error.code??'',signal:error.ffmpegSignal||'',...(error.command?{command:String(error.command).slice(0,500)}:{}),...(typeof error.commandExists==='boolean'?{commandExists:error.commandExists}:{}),elapsedMs:error.elapsedMs??null,detail:error.detail||''});
         }
       }
     }
