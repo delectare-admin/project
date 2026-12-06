@@ -5,3 +5,5 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - streaming-server
+  - submovie-performance-kit/
+  - PERFORMANCE-README.md

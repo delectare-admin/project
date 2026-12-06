@@ -112,7 +112,7 @@ const EN = Object.freeze({"チャンネルをおすすめに表示しない": "D
   "- 回視聴": "— views",
   "保存済み": "Saved",
   "保存": "Save",
-  "ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト": "Yuruyuru Video | Share videos with danmaku comments",
+  "ゆるゆる動画 | 弾幕コメントを楽しめる動画共有サイト": "YuruYuru Douga | Share videos with danmaku comments",
   "再生画面に戻る": "Back to video",
   "戻る": "Back",
   "このブラウザ・端末ではPiPを利用できません。": "Picture-in-picture is unavailable on this browser or device.",
@@ -221,7 +221,7 @@ const EN = Object.freeze({"チャンネルをおすすめに表示しない": "D
   "動画を検索": "Search videos",
   "検索ボタンを押すと動画を検索できます。": "Use the search button to find videos.",
   "ここに検索履歴が表示されます。": "Your search history will appear here.",
-  "マイページ｜ゆるゆる動画": "My page | Yuruyuru Video",
+  "マイページ｜ゆるゆる動画": "My page | YuruYuru Douga",
   "自分のチャンネルと動画を管理": "Manage your channel and videos",
   "ログインすると動画を保存できます": "Sign in to save videos",
   "チャンネルを表示": "View channel",
@@ -504,8 +504,8 @@ const EN = Object.freeze({"チャンネルをおすすめに表示しない": "D
   "これ以上連投するのであれば、BAN対象となります。": "Further repeated posting may result in a ban.",
   "編集上限は5回までです。": "You can edit a comment up to 5 times.",
   "投稿上限は10回までです。明日、また投稿してください": "You can upload up to 10 videos a day. Please try again tomorrow.",
-  "ゆるゆる動画": "Yuruyuru Video",
-  "ゆるゆる動画 ホーム": "Yuruyuru Video Home",
+  "ゆるゆる動画": "YuruYuru Douga",
+  "ゆるゆる動画 ホーム": "YuruYuru Douga Home",
   "メディアを編集": "Edit media",
   "適用": "Apply",
   "ドラッグで位置を調整・スライダーで拡大縮小": "Drag to reposition, use slider to zoom",
@@ -617,7 +617,7 @@ const EN = Object.freeze({"チャンネルをおすすめに表示しない": "D
   "再生位置": "Playback position",
   "音量": "Volume",
   "動画に戻る": "Back to video",
-  "ゆるゆる動画を検索": "Search Yuruyuru Video",
+  "ゆるゆる動画を検索": "Search YuruYuru Douga",
   "検索キーワード": "Search keywords",
   "検索する": "Search",
   "すべて表示": "Show all",
@@ -691,7 +691,7 @@ const EN = Object.freeze({"チャンネルをおすすめに表示しない": "D
   "{0}を取得できませんでした": "Could not load {0}",
   "{0}を再生": "Play {0}",
   "「{0}」を削除しますか？": "Delete {0}?",
-  "{0}｜ゆるゆる動画": "{0} | Yuruyuru Video",
+  "{0}｜ゆるゆる動画": "{0} | YuruYuru Douga",
   "{0} 回視聴": "{0} views",
   "{0} 件のコメント": "{0} comments",
   "「{0}」を完全に削除しますか？": "Permanently delete {0}?",
@@ -736,7 +736,9 @@ export function browserLanguage(value = globalThis.navigator?.language) {
   return /^ja(?:-|$)/i.test(String(value || '')) ? 'ja' : 'en';
 }
 function savedLanguage() { try { const value = globalThis.localStorage?.getItem(STORAGE_KEY); return allowed(value) ? value : null; } catch { return null; } }
-export const language = savedLanguage() || browserLanguage();
+const explicitLanguage = savedLanguage();
+export const hasSavedLanguage = explicitLanguage !== null;
+export const language = explicitLanguage || browserLanguage();
 export const locale = language === 'ja' ? 'ja-JP' : 'en-US';
 const normalize = text => text.trim().replace(/\s+/g, ' ');
 export function t(key, ...values) {
@@ -761,7 +763,7 @@ function localizeStatic(root) {
   }
 }
 function startStatic() {
-  document.documentElement.lang = language;
+  if (explicitLanguage) document.documentElement.lang = explicitLanguage;
   localizeStatic(document);
   // Only explicitly marked, author-written UI labels are translated.
   new MutationObserver(records => {

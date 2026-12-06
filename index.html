@@ -5,7 +5,7 @@
   <!-- セキュリティ設定：scriptの本文を変更した場合は、script-srcのsha256ハッシュも再計算してください。
        HTMLだけで設定できないX-Frame-Options等の代わりに、無効なmetaタグは追加していません。 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-ptH7jClGwz7jLpplqiIP7KoQ/YYPMqRHXMSgAsS8Xx8=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
+    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-k9C7arie8kaVQckg2C6NCMt5dRNANCvDnX9WpLtFP0k=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
     script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' https: data: blob:;
@@ -23,15 +23,16 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-ui-copy="ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト">ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト</title>
+  <title>ゆるゆる動画 | 弾幕コメントを楽しめる動画共有サイト</title>
   <meta name="description" content="ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。音楽、アニメ、ゲームなどの動画を探し、コメントで交流できます。">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ゆるゆる動画">
-  <meta property="og:title" content="ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト">
+  <meta property="og:url" content="https://delectare-admin.github.io/project/">
+  <meta property="og:title" content="ゆるゆる動画 | 弾幕コメントを楽しめる動画共有サイト">
   <meta property="og:description" content="ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。音楽、アニメ、ゲームなどの動画を探し、コメントで交流できます。">
-  <meta property="og:image" content="assets/logo-yuruyuru.jpg">
+  <meta property="og:image" content="https://delectare-admin.github.io/project/assets/logo-yuruyuru.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト">
+  <meta name="twitter:title" content="ゆるゆる動画 | 弾幕コメントを楽しめる動画共有サイト">
   <meta name="twitter:description" content="ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。">
   <link rel="icon" type="image/png" href="assets/favicon-yu.png?v=1">
   <link rel="apple-touch-icon" href="assets/favicon-yu.png?v=1">
@@ -40,7 +41,8 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "ゆるゆる動画",
-      "alternateName": "Yuruyuru Video",
+      "alternateName": "YuruYuru Douga",
+      "url": "https://delectare-admin.github.io/project/",
       "description": "ゆるゆる動画は、動画の投稿・視聴と弾幕コメントを楽しめる動画共有サイトです。"
     }
   </script>
@@ -4651,7 +4653,7 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
     </button>
   </aside>
 
-  <script type="module">import {t,th,locale,compactCount,mountLanguageSettings} from './assets/site-language-v1.mjs?v=20261024-1';
+  <script type="module">import {t,th,locale,compactCount,mountLanguageSettings,hasSavedLanguage} from './assets/site-language-v1.mjs?v=20261024-1';
 
     import {createCardMenuManager} from './assets/card-menu-v1.mjs?v=20261121-1';
     import {mountNotificationPanel} from './assets/notification-panel-v1.mjs?v=20261124-1';
@@ -8311,8 +8313,9 @@ async function watchVideo(videoData, options = {}) {
 logoHome.addEventListener('click', returnToHomeList);
 
     function goHome(options = {}) {
-  document.title =
-    t("ゆるゆる動画｜弾幕コメントで楽しむ動画共有サイト");
+  document.title = hasSavedLanguage
+    ? t("ゆるゆる動画 | 弾幕コメントを楽しめる動画共有サイト")
+    : "ゆるゆる動画 | 弾幕コメントを楽しめる動画共有サイト";
 
   if (options.updateUrl !== false) {
     window.history.pushState(null, '', window.location.pathname);
