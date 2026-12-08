@@ -28,10 +28,11 @@ service cloud.firestore {
 
     match /comments/{commentId} {
       allow read: if true;
-      // All comment creation and text edits go through the authenticated guard.
+      // All comment/danmaku creation (including anonymous danmaku) and text edits go through Cloud Functions only.
       allow create: if false;
       allow update: if false;
       allow delete: if signedIn()
+        && resource.data.authorUid is string
         && resource.data.authorUid == request.auth.uid;
     }
 
@@ -212,6 +213,8 @@ service cloud.firestore {
     match /videoUploadSessions/{id} { allow read, write: if false; }
     match /videoUploadDays/{id} { allow read, write: if false; }
     match /commentRateLimits/{uid} { allow read, write: if false; }
+    match /anonymousDanmakuControl/{id} { allow read, write: if false; }
+    match /anonymousDanmakuRateLimits/{ipHash} { allow read, write: if false; }
 
     match /commentReports/{reportId} {
       allow create: if signedIn()

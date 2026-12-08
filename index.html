@@ -5,7 +5,7 @@
   <!-- セキュリティ設定：scriptの本文を変更した場合は、script-srcのsha256ハッシュも再計算してください。
        HTMLだけで設定できないX-Frame-Options等の代わりに、無効なmetaタグは追加していません。 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-axf+EKunl1rZjyzpTrTUR2LzaWyBTF2FT1LPcZJfOdc=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
+    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-ctM392lsTNHSrl67OCcCQeypNfM1QovGfE92WDtNbQg=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
     script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' https: data: blob:;
@@ -1892,6 +1892,41 @@ body > header #logoutBtn {
   outline-offset: -3px;
 }
 
+.danmaku-anon-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-right: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: #eef3fb;
+  color: #1769aa;
+  border: 1px solid #c7dbf7;
+  user-select: none;
+}
+.danmaku-anon-badge[hidden] {
+  display: none !important;
+}
+.danmaku-anon-notice {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5f6368;
+}
+.danmaku-anon-notice[hidden] {
+  display: none !important;
+}
+#videoWrapper.pc-fullscreen-player .danmaku-anon-badge {
+  background: rgba(62, 166, 255, 0.16);
+  color: #8ecaff;
+  border-color: rgba(62, 166, 255, 0.4);
+}
+
 /* PCでは表示しない */
 #mobileTenSecondControls {
   display: none;
@@ -3600,6 +3635,8 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
 :root body .danmaku-input-area { background:#181818 !important; border-color:#555 !important; }
 :root body .danmaku-input-area :is(#danmakuCustomizeBtn,#danmakuSubmitBtn) { background:#272727 !important; border-color:#555 !important; color:#3ea6ff !important; }
 :root body .danmaku-input-area #danmakuCustomizeBtn:disabled { color:#aaa !important; }
+:root body .danmaku-anon-badge { background:rgba(62, 166, 255, 0.16) !important; color:#8ecaff !important; border-color:rgba(62, 166, 255, 0.4) !important; }
+:root body .danmaku-anon-notice { color:#aaa !important; }
 :root body {background-color:#0f0f0f !important; color:#f1f1f1 !important;}
 :root .main-content {background-color:#0f0f0f !important;}
 :root header {background-color:#0f0f0f !important; border-bottom:none !important; box-shadow:none !important;}
@@ -4306,6 +4343,7 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
           <!-- 弾幕入力 -->
           <div class="danmaku-input-area">
             <input type="text" id="danmakuInput" placeholder="動画の今の時間に弾幕を流す..." data-ui-placeholder="動画の今の時間に弾幕を流す...">
+            <span id="danmakuAnonBadge" class="danmaku-anon-badge" data-ui-copy="匿名" hidden>匿名</span>
             <button id="danmakuSubmitBtn" disabled><span data-ui-copy="弾幕を送信">弾幕を送信</span></button>
           </div>
           <!-- 動画の説明欄 -->
@@ -4871,9 +4909,20 @@ function finishOwnPostFeedback(entry, result) {
   if (entry.payload.type === 'danmaku') syncDanmakuToTime();
 }
 
+const ANONYMOUS_POST_OWNER_KEY = '__anonymous__';
+function isSignedInUser() {
+  return Boolean(auth.currentUser && !auth.currentUser.isAnonymous);
+}
+function currentPostOwnerKey() {
+  return isSignedInUser() ? auth.currentUser.uid : ANONYMOUS_POST_OWNER_KEY;
+}
+
 function reconcileOwnPosts(rows) {
   const ids = new Set(rows.map(row => row.id));
-  const requests = new Set(rows.filter(row => row.authorUid === auth.currentUser?.uid).map(row => row.clientRequestId));
+  const uid = isSignedInUser() ? auth.currentUser.uid : null;
+  const requests = uid
+    ? new Set(rows.filter(row => row.authorUid === uid && row.clientRequestId).map(row => row.clientRequestId))
+    : new Set();
   for (const [key, entry] of ownPostFeedback) {
     if (ids.has(entry.id) || requests.has(key)) {
       entry.node?.remove();
@@ -4887,10 +4936,15 @@ function reconcileOwnPosts(rows) {
 let lastCredentialWarm = 0;
 document.addEventListener('focusin', event => {
   if (!event.target.matches?.('#commentInput, #danmakuInput, .reply-input-area textarea')) return;
+  if (Date.now() - lastCredentialWarm < 60000) return;
   const user = auth.currentUser;
-  if (!user || user.isAnonymous || Date.now() - lastCredentialWarm < 60000) return;
-  lastCredentialWarm = Date.now();
-  void Promise.allSettled([user.getIdToken(), getSubmovieAppCheckToken(false)]);
+  if (user && !user.isAnonymous) {
+    lastCredentialWarm = Date.now();
+    void Promise.allSettled([user.getIdToken(), getSubmovieAppCheckToken(false)]);
+  } else if (event.target.matches('#danmakuInput')) {
+    lastCredentialWarm = Date.now();
+    void getSubmovieAppCheckToken(false);
+  }
 });
 
 const guardNotices = new WeakMap();
@@ -5007,6 +5061,137 @@ async function guardedWrite(payload, anchor) {
       error.limitNoticeShown = true;
     }
 
+    throw error;
+  }
+}
+
+const ANONYMOUS_DANMAKU_ENDPOINT = 'https://asia-northeast1-testo-movie-site.cloudfunctions.net/submovieAnonymousDanmaku';
+const ANONYMOUS_DANMAKU_MAX_LENGTH = 75;
+const ANONYMOUS_DANMAKU_ALLOWED_COLORS = [
+  '#FFFFFF', '#FF4545', '#FF91B5', '#FFD84D', '#59DB8B',
+  '#55D8F0', '#6595FF', '#BA8CFF', '#000000'
+];
+const ANONYMOUS_DANMAKU_CONTROL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g;
+const ANONYMOUS_DANMAKU_URL_RES = [
+  /(?:https?|ftp|javascript|data|mailto)\s*:/i,
+  /(?:^|[\s(「『【（<])www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+/i,
+  /(?:^|[\s(「『【（<])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.(?:com|net|org|jp|co\.jp|ne\.jp|or\.jp|go\.jp|ac\.jp|io|co|me|tv|gg|ly|be|to|cc|xyz|info|biz|app|dev|site|online|shop|link|click|page|live|stream|ru|cn|kr|uk|de|fr|us|au|ca|ai|pro|top|icu|vip|club|work|fun)(?:[/:?#\s)）」』】>]|$)/i,
+  /(?:^|[\s(「『【（<])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,}\/[^\s]*/i
+];
+
+function sanitizeAnonymousDanmakuText(raw) {
+  return String(raw ?? '').replace(ANONYMOUS_DANMAKU_CONTROL_RE, '').trim();
+}
+
+function containsAnonymousDanmakuUrl(text) {
+  const normalized = text.normalize('NFKC');
+  return ANONYMOUS_DANMAKU_URL_RES.some(pattern => pattern.test(normalized));
+}
+
+function closestAnonymousDanmakuColor(hex) {
+  const upper = typeof hex === 'string' ? hex.toUpperCase() : '#FFFFFF';
+  if (ANONYMOUS_DANMAKU_ALLOWED_COLORS.includes(upper)) return upper;
+  if (!/^#[0-9A-F]{6}$/.test(upper)) return '#FFFFFF';
+  const r = parseInt(upper.slice(1, 3), 16);
+  const g = parseInt(upper.slice(3, 5), 16);
+  const b = parseInt(upper.slice(5, 7), 16);
+  let best = '#FFFFFF';
+  let bestDist = Infinity;
+  for (const candidate of ANONYMOUS_DANMAKU_ALLOWED_COLORS) {
+    const dr = r - parseInt(candidate.slice(1, 3), 16);
+    const dg = g - parseInt(candidate.slice(3, 5), 16);
+    const db = b - parseInt(candidate.slice(5, 7), 16);
+    const dist = dr * dr + dg * dg + db * db;
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+function normalizeAnonymousDanmakuStyle(style) {
+  const base = normalizeDanmakuStyle(style);
+  return {
+    color: closestAnonymousDanmakuColor(base.color),
+    position: base.position,
+    size: base.size
+  };
+}
+
+async function sendAnonymousDanmaku({ videoId, text, videoTime, danmakuStyle }, anchor) {
+  const requestId = crypto.randomUUID();
+  const payload = {
+    action: 'post',
+    type: 'danmaku',
+    videoId,
+    text,
+    videoTime,
+    danmakuStyle,
+    requestId
+  };
+  const sameContext = () => !isSignedInUser() && currentVideoId === videoId;
+  const feedback = beginOwnPostFeedback(payload, anchor, ANONYMOUS_POST_OWNER_KEY);
+
+  try {
+    const appToken = await getSubmovieAppCheckToken(false);
+    const headers = { 'Content-Type': 'application/json' };
+    if (appToken) headers['X-Firebase-AppCheck'] = appToken;
+
+    const response = await fetch(ANONYMOUS_DANMAKU_ENDPOINT, {
+      method: 'POST',
+      credentials: 'omit',
+      headers,
+      body: JSON.stringify({ videoId, text, videoTime, danmakuStyle, requestId })
+    });
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok || !data || data.ok !== true) {
+      let message;
+      if (response.status === 429) {
+        const retryAfter = Number(data?.retryAfter) || Number(response.headers.get('Retry-After')) || 0;
+        message = typeof data?.error === 'string' && data.error
+          ? data.error
+          : retryAfter > 0
+            ? t("連続投稿はできません。あと{0}秒待ってから送信してください。", retryAfter)
+            : t("投稿回数の上限に達しました。少し待ってから送信してください。");
+      } else if (typeof data?.error === 'string' && data.error) {
+        message = data.error;
+      } else if (response.status === 401) {
+        message = t("安全性を確認できませんでした。ページを再読み込みしてください。");
+      } else if (response.status === 403) {
+        message = t("現在、未ログインでの弾幕投稿は利用できません。ログインして投稿してください。");
+      } else {
+        message = t("弾幕を送信できませんでした。通信状態を確認して少し待ってから再試行してください。");
+      }
+
+      if (sameContext()) {
+        showGuardNotice(anchor, {
+          message,
+          warnings: response.status === 429 ? 5 : 0
+        });
+      }
+
+      const error = new Error(message);
+      error.limitNoticeShown = true;
+      throw error;
+    }
+
+    finishOwnPostFeedback(feedback, sameContext() ? data : null);
+    return data;
+  } catch (error) {
+    finishOwnPostFeedback(feedback, null);
+    if (!error.limitNoticeShown) {
+      const message = t("弾幕を送信できませんでした。通信状態を確認して少し待ってから再試行してください。");
+      if (sameContext()) showGuardNotice(anchor, { message });
+      error.limitNoticeShown = true;
+    }
     throw error;
   }
 }
@@ -5875,6 +6060,34 @@ function syncDanmakuSubmitState() {
     !videoFeatureEnabled('danmaku') || !danmakuInput.value.trim();
 }
 
+function syncDanmakuAuthUi() {
+  const signedIn = isSignedInUser();
+  const danmakuOn = videoFeatureEnabled('danmaku');
+  const placeholderKey = signedIn
+    ? "動画の今の時間に弾幕を流す..."
+    : "未ログイン（匿名）で弾幕を流す（75文字まで・URL不可）...";
+  danmakuInput.dataset.uiPlaceholder = placeholderKey;
+  danmakuInput.placeholder = t(placeholderKey);
+  danmakuInput.maxLength = signedIn ? 200 : ANONYMOUS_DANMAKU_MAX_LENGTH;
+
+  const badge = document.getElementById('danmakuAnonBadge');
+  if (badge) badge.hidden = signedIn || !danmakuOn;
+
+  const area = danmakuInput.closest('.danmaku-input-area');
+  let anonNotice = document.getElementById('danmakuAnonNotice');
+  if (!anonNotice) {
+    anonNotice = document.createElement('p');
+    anonNotice.id = 'danmakuAnonNotice';
+    anonNotice.className = 'danmaku-anon-notice';
+    anonNotice.setAttribute('role', 'note');
+  }
+  if (area && !area.closest('#desktopFullscreenActions') && anonNotice.previousElementSibling !== area) {
+    area.after(anonNotice);
+  }
+  anonNotice.hidden = signedIn || !currentVideoPolicy.danmakuEnabled;
+  anonNotice.textContent = t("未ログインのため匿名で弾幕を投稿します（75文字まで・URL不可・連投制限あり）");
+}
+
 function applyVideoInteractionSettings() {
   const ready = !currentVideoPolicy.pending && !currentVideoPolicy.unavailable;
   const commentsOn = videoFeatureEnabled('comments');
@@ -5920,6 +6133,7 @@ function applyVideoInteractionSettings() {
   }
   danmakuNotice.hidden = currentVideoPolicy.danmakuEnabled;
   danmakuNotice.textContent = t("投稿者が弾幕をオフにしています。");
+  syncDanmakuAuthUi();
 
   if (!commentsOn) {
     const sheet = document.getElementById('mobileCommentsSheet');
@@ -9220,7 +9434,7 @@ dislikeBtn.addEventListener(
   const user = auth.currentUser;
 
   if (!user || user.isAnonymous) {
-    alert(t("コメント・弾幕・評価をするにはログインしてください。"));
+    alert(t("コメント・評価をするにはログインしてください。"));
     return false;
   }
 
@@ -9368,6 +9582,7 @@ onAuthStateChanged(auth, user => {
     textCommentAccountUid = uid;
     closeTextCommentComposer();
   }
+  syncDanmakuAuthUi();
 });
 
 // 既に投稿された画像の表示・削除用
@@ -9450,22 +9665,82 @@ danmakuInput.addEventListener('keydown', event => {
 });
 
 danmakuSubmitBtn.addEventListener('click', async () => {
-  if (danmakuSending || !requireCommentLogin()) return;
+  if (danmakuSending) return;
 
-  const uid = auth.currentUser.uid;
-  const text = danmakuInput.value.trim();
+  const signedIn = isSignedInUser();
+  const uid = signedIn ? auth.currentUser.uid : null;
   const videoId = currentVideoId;
   const videoTime = mainVideo.currentTime;
 
-  if (!text || !videoId) return;
+  if (!videoId) return;
+  if (!Number.isFinite(videoTime) || videoTime < 0) return;
+
+  if (!signedIn) {
+    const text = sanitizeAnonymousDanmakuText(danmakuInput.value);
+    if (!text) return;
+    if (!canSendVideoComment('danmaku', text)) return;
+
+    if (text.length > ANONYMOUS_DANMAKU_MAX_LENGTH) {
+      showGuardNotice(danmakuInput, {
+        message: t("未ログインの弾幕は75文字以内で入力してください。")
+      });
+      return;
+    }
+
+    if (containsAnonymousDanmakuUrl(text)) {
+      showGuardNotice(danmakuInput, {
+        message: t("未ログインの弾幕にはURLを含められません。")
+      });
+      return;
+    }
+
+    if (videoTime > UPLOAD_MAX_SECONDS) {
+      showGuardNotice(danmakuInput, {
+        message: t("弾幕の再生時刻を確認してください。")
+      });
+      return;
+    }
+
+    danmakuSending = true;
+    syncDanmakuSubmitState();
+
+    try {
+      await sendAnonymousDanmaku({
+        videoId,
+        text,
+        videoTime,
+        danmakuStyle: normalizeAnonymousDanmakuStyle(getDanmakuDraftStyle())
+      }, danmakuInput);
+
+      if (
+        currentVideoId === videoId &&
+        !isSignedInUser() &&
+        sanitizeAnonymousDanmakuText(danmakuInput.value) === text
+      ) {
+        danmakuInput.value = '';
+      }
+    } catch (error) {
+      if (error.limitNoticeShown) return;
+      console.error('匿名弾幕送信失敗:', error);
+      showGuardNotice(danmakuInput, {
+        message: t("弾幕を送信できませんでした。通信状態を確認して少し待ってから再試行してください。")
+      });
+    } finally {
+      danmakuSending = false;
+      syncDanmakuSubmitState();
+    }
+    return;
+  }
+
+  const text = danmakuInput.value.trim();
+
+  if (!text) return;
   if (!canSendVideoComment('danmaku', text)) return;
 
   if (text.length > 200) {
     alert(t("弾幕は200文字以内で入力してください。"));
     return;
   }
-
-  if (!Number.isFinite(videoTime) || videoTime < 0) return;
 
   danmakuSending = true;
   syncDanmakuSubmitState();
@@ -9496,6 +9771,7 @@ danmakuSubmitBtn.addEventListener('click', async () => {
     syncDanmakuSubmitState();
   }
 });
+syncDanmakuAuthUi();
 
 let commentPinState = { videoId: '', id: '', owner: '' };
 let commentPinRequest = 0;
@@ -10720,7 +10996,8 @@ function activeDanmakuAt(currentTime) {
   if (indexedDanmakuSource !== videoComments || indexedOwnPostVersion !== ownPostVersion) {
     indexedDanmakuSource = videoComments;
     indexedOwnPostVersion = ownPostVersion;
-    const local=[...ownPostFeedback.values()].filter(entry=>entry.uid===auth.currentUser?.uid && entry.videoId===currentVideoId && entry.payload.type==='danmaku' && !videoComments.some(row=>row.id===entry.id))
+    const ownerKey = currentPostOwnerKey();
+    const local=[...ownPostFeedback.values()].filter(entry=>entry.uid===ownerKey && entry.videoId===currentVideoId && entry.payload.type==='danmaku' && !videoComments.some(row=>row.id===entry.id))
       .map(entry=>({...entry.payload,id:entry.id,localSending:!entry.confirmed}));
     indexedDanmaku = [...videoComments,...local].filter(comment =>
       comment.id && typeof comment.videoTime === 'number' &&
@@ -13913,7 +14190,6 @@ function subMovieIsMuted(...values) {
 
   const inputSelector = [
     '#commentInput',
-    '#danmakuInput',
     'textarea[id^="reply-input-"]'
   ].join(',');
 
@@ -13928,7 +14204,6 @@ function subMovieIsMuted(...values) {
     '#uploadMenuBtn',
     '#myUploadBtn',
     '#commentSubmitBtn',
-    '#danmakuSubmitBtn',
     '.like-comment-btn',
     '.dislike-comment-btn',
     '.reply-toggle-btn',
@@ -13942,10 +14217,6 @@ function subMovieIsMuted(...values) {
 
     if (target.matches('#subscribeBtn')) {
       return t("チャンネルを登録するには、ログインしてください。");
-    }
-
-    if (target.matches('#danmakuInput, #danmakuSubmitBtn')) {
-      return t("弾幕を投稿するには、ログインしてください。");
     }
 
     if (target.matches('#uploadMenuBtn, #myUploadBtn')) {

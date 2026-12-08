@@ -818,10 +818,31 @@ exports.submovieGuard = onCall({
 });
 // Raw 4 MiB requests avoid base64 overhead; the GCS session never leaves the server.
 const {onRequest}=require('firebase-functions/v2/https');
+const {defineSecret}=require('firebase-functions/params');
 const {getAuth}=require('firebase-admin/auth');
 const {createChunkHandler}=require('./upload-chunk.cjs');
 exports.submovieUploadChunk=onRequest({region:'us-east1',cors:['https://delectare-admin.github.io'],
  timeoutSeconds:120,memory:'256MiB',maxInstances:3,concurrency:4},createChunkHandler({db,bucket,getAuth,checkApp:appCheckGate.http}));
+
+// Unauthenticated danmaku posting without Firebase Anonymous Auth.
+// Enforces App Check, Firestore kill switch, salted IP-hash rate limits, and strict input validation.
+const DANMAKU_IP_SALT=defineSecret('DANMAKU_IP_SALT');
+const {createAnonymousDanmakuHandler}=require('./anonymous-danmaku.cjs');
+exports.submovieAnonymousDanmaku=onRequest({
+ region:'asia-northeast1',
+ cors:['https://delectare-admin.github.io'],
+ secrets:[DANMAKU_IP_SALT],
+ timeoutSeconds:30,
+ memory:'256MiB',
+ maxInstances:5,
+ concurrency:20
+},createAnonymousDanmakuHandler({
+ db,
+ bucket,
+ FieldValue,
+ checkApp:appCheckGate.http,
+ getIpSalt:()=>DANMAKU_IP_SALT.value()
+}));
 
 
 // Creator administration uses a separate callable; existing posting/voting rules stay in the guard.

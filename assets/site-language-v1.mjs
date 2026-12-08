@@ -727,7 +727,17 @@ const EN = Object.freeze({"チャンネルをおすすめに表示しない": "D
   "{0}の動画を表示": "Show videos from {0}",
   "{0}のチャンネルを表示": "View {0}'s channel",
   "「{0}」としてコメントします": "Commenting as {0}",
-  "1行に1語ずつ入力してください。 動画のタイトル・説明・投稿者名と、通常コメント・返信・弾幕の本文に適用します。 この設定は自分の表示だけに適用されます。": "One word per line. Applies to video titles, descriptions, creator names, comments, replies and danmaku. Only your own view is affected."
+  "1行に1語ずつ入力してください。 動画のタイトル・説明・投稿者名と、通常コメント・返信・弾幕の本文に適用します。 この設定は自分の表示だけに適用されます。": "One word per line. Applies to video titles, descriptions, creator names, comments, replies and danmaku. Only your own view is affected.",
+  "匿名": "Anonymous",
+  "未ログイン（匿名）で弾幕を流す（75文字まで・URL不可）...": "Send anonymous danmaku (up to 75 chars, no URLs)…",
+  "未ログインのため匿名で弾幕を投稿します（75文字まで・URL不可・連投制限あり）": "You are not signed in. Danmaku will be posted anonymously (up to 75 characters, no URLs, rate-limited).",
+  "未ログインの弾幕は75文字以内で入力してください。": "Anonymous danmaku must be 75 characters or fewer.",
+  "未ログインの弾幕にはURLを含められません。": "URLs are not allowed in anonymous danmaku.",
+  "連続投稿はできません。あと{0}秒待ってから送信してください。": "Please wait {0} seconds before posting again.",
+  "投稿回数の上限に達しました。少し待ってから送信してください。": "Posting limit reached. Please wait a moment and try again.",
+  "現在、未ログインでの弾幕投稿は利用できません。ログインして投稿してください。": "Anonymous danmaku posting is currently unavailable. Please sign in to post.",
+  "弾幕を送信できませんでした。通信状態を確認して少し待ってから再試行してください。": "Could not send danmaku. Check your connection and try again shortly.",
+  "コメント・評価をするにはログインしてください。": "Sign in to comment or rate."
 });
 // Local UI translations only. No location lookup, remote translation, or Firebase writes.
 const STORAGE_KEY = 'submovie-preferred-language-v1';
