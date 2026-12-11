@@ -1,5 +1,10 @@
 'use strict';
-const {createHash}=require('node:crypto');
+const {createHash,randomInt}=require('node:crypto');
+const SHORT_ID_ALPHABET='23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz';
+const SHORT_ID_LENGTH=11;
+const SHORT_ID_RE=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz]{11,12}$/;
+function isValidShortId(value){return typeof value==='string'&&SHORT_ID_RE.test(value);}
+function generateShortId(length=SHORT_ID_LENGTH){let out='';for(let i=0;i<length;i++)out+=SHORT_ID_ALPHABET[randomInt(0,SHORT_ID_ALPHABET.length)];return out;}
 const PROFILE='adaptive-v1',MAX_SOURCE_BYTES=512*1024*1024,MAX_OUTPUT_BYTES=768*1024*1024,MAX_SECONDS=1200;
 const HEIGHTS=[144,240,360,480,720],BITRATES={144:120000,240:240000,360:480000,480:800000,720:1600000};
 function safeRuntime(version){const m=/^v?(\d+)\.(\d+)\.(\d+)$/.exec(version);if(!m)return false;const[,major,minor,patch]=m.map(Number);const required={22:[23,4],24:[22,1],26:[12,1]}[major];return !!required&&(minor>required[0]||minor===required[0]&&patch>=required[1]);}
@@ -12,6 +17,7 @@ function catalogEntry(name,metadata){
  const raw=metadata.metadata||{};if(raw.uploadValidation&&raw.uploadValidation!=='ready')return null;
  const limits={title:1000,desc:10000,category:100,uploaderUid:128,uploaderName:200,thumbUrl:4096,mutedCommentWords:20000,danmakuEnabled:5,commentsEnabled:5,dislikesEnabled:5,hlsUrl:4096,hlsSourceGeneration:50,streamProfile:40,visibility:16};
  const publicMetadata={};for(const[key,max]of Object.entries(limits))if(typeof raw[key]==='string')publicMetadata[key]=raw[key].slice(0,max);
+ if(isValidShortId(raw.shortId))publicMetadata.shortId=raw.shortId;
  const visibility=['public','unlisted','private'].includes(raw.visibility)?raw.visibility:'public';
  publicMetadata.visibility=visibility;
  const timestamp=Date.parse(metadata.timeCreated||metadata.created);if(!Number.isFinite(timestamp))return null;
@@ -44,4 +50,4 @@ function rewriteVariant(text,files,prefix,bucket,token){
  return text.split(/\r?\n/).map(line=>{if(!line||line.startsWith('#'))return line;if(!/^v\d+_\d{5}\.ts$/.test(line)||!files.has(line))throw Error('playlist-reference-invalid');return mediaUrl(bucket,prefix+line,token);}).join('\n');
 }
 function masterPlaylist(plan,prefix,bucket,token){return '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-INDEPENDENT-SEGMENTS\n'+plan.variants.map((v,i)=>'#EXT-X-STREAM-INF:BANDWIDTH='+Math.ceil((v.bitrate+(plan.hasAudio?64000:0))*1.3)+',RESOLUTION='+v.width+'x'+v.height+',FRAME-RATE=30.000\n'+mediaUrl(bucket,prefix+'v'+i+'.m3u8',token)).join('\n')+'\n';}
-module.exports={PROFILE,MAX_SOURCE_BYTES,MAX_OUTPUT_BYTES,MAX_SECONDS,HEIGHTS,safeRuntime,validName,idFor,jobFor,mediaUrl,catalogEntry,planFor,ffmpegArgs,rewriteVariant,masterPlaylist};
+module.exports={PROFILE,MAX_SOURCE_BYTES,MAX_OUTPUT_BYTES,MAX_SECONDS,HEIGHTS,SHORT_ID_ALPHABET,SHORT_ID_LENGTH,SHORT_ID_RE,isValidShortId,generateShortId,safeRuntime,validName,idFor,jobFor,mediaUrl,catalogEntry,planFor,ffmpegArgs,rewriteVariant,masterPlaylist};

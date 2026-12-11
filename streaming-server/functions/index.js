@@ -11,6 +11,6 @@ function guarded(fn){return async event=>{
 const options={region:'us-east1',maxInstances:1,minInstances:0,concurrency:1,timeoutSeconds:540,memory:'4GiB',cpu:2,retry:false};
 exports.submovieStreamCatalogCreate=onObjectFinalized({...options,bucket:BUCKET,memory:'512MiB',cpu:1},guarded((s,e)=>s.syncSource(e.data.name)));
 exports.submovieStreamCatalogUpdate=onObjectMetadataUpdated({...options,bucket:BUCKET,memory:'512MiB',cpu:1},guarded((s,e)=>s.syncSource(e.data.name)));
-exports.submovieStreamCatalogDelete=onObjectDeleted({...options,bucket:BUCKET,memory:'512MiB',cpu:1},guarded((s,e)=>s.deleted(e.data.name,e.data.generation)));
+exports.submovieStreamCatalogDelete=onObjectDeleted({...options,bucket:BUCKET,memory:'512MiB',cpu:1},guarded((s,e)=>s.deleted(e.data.name,e.data.generation,e.data.metadata?.shortId)));
 exports.submovieAdaptiveStream=onDocumentCreated({...options,document:'streamingJobs/{jobId}'},guarded((s,e)=>s.processJob(e.params.jobId)));
 exports.submovieStreamMaintenance=onSchedule({...options,schedule:'every 30 minutes',timeZone:'Etc/UTC'},guarded(s=>s.maintenance()));

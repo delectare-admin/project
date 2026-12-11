@@ -126,6 +126,11 @@ async function purgePrivateHls(videoId, generation) {
   await Promise.all(ops);
 }
 
+const SHORT_ID_RE = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz]{11,12}$/;
+function isValidShortId(value) {
+  return typeof value === 'string' && SHORT_ID_RE.test(value);
+}
+
 function buildCatalogRecord(videoId, metadata, customMetadata) {
   const raw = customMetadata || {};
   const limits = {
@@ -137,6 +142,7 @@ function buildCatalogRecord(videoId, metadata, customMetadata) {
   for (const [key, max] of Object.entries(limits)) {
     if (typeof raw[key] === 'string') publicMetadata[key] = raw[key].slice(0, max);
   }
+  if (isValidShortId(raw.shortId)) publicMetadata.shortId = raw.shortId;
   const visibility = normalizeVisibility(raw.visibility);
   publicMetadata.visibility = visibility;
   const ts = Date.parse(metadata.timeCreated || metadata.created || '') || Date.now();
@@ -148,6 +154,33 @@ function buildCatalogRecord(videoId, metadata, customMetadata) {
     visibility,
     publicMetadata
   };
+}
+
+async function syncVideoLink(videoId, visibility, uploaderUid, shortId) {
+  if (!isValidShortId(shortId)) return;
+  const linkRef = db.doc('videoLinks/' + shortId);
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(linkRef);
+    if (snap.exists && snap.data()?.fullPath !== videoId) return;
+    tx.set(linkRef, {
+      shortId,
+      fullPath: videoId,
+      visibility,
+      uploaderUid: uploaderUid || '',
+      updatedAt: Date.now()
+    });
+  });
+}
+
+async function deleteVideoLink(videoId, shortId) {
+  if (!isValidShortId(shortId)) return;
+  const linkRef = db.doc('videoLinks/' + shortId);
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(linkRef);
+    if (snap.exists && snap.data()?.fullPath === videoId) {
+      tx.delete(linkRef);
+    }
+  });
 }
 
 async function syncVideoIndexes(videoId, metadata, customMetadata) {
@@ -171,6 +204,11 @@ async function syncVideoIndexes(videoId, metadata, customMetadata) {
     ops.push(db.doc('creatorVideoIndex/' + ownerUid + '/items/' + docId).set({
       ...entry,
       observedAt: Date.now()
+    }));
+  }
+  if (isValidShortId(customMetadata?.shortId)) {
+    ops.push(syncVideoLink(videoId, entry.visibility, ownerUid, customMetadata.shortId).catch(err => {
+      console.warn('video_link_sync_failed', err?.message || err);
     }));
   }
   await Promise.all(ops);
@@ -459,9 +497,11 @@ exports.submovieGuard = onCall({
     }
 
     const docId = catalogDocId(d.videoId);
+    const shortId = metadata.metadata?.shortId;
     await Promise.all([
       db.doc('videoCatalog/' + docId).delete().catch(() => {}),
-      db.doc('creatorVideoIndex/' + uid + '/items/' + docId).delete().catch(() => {})
+      db.doc('creatorVideoIndex/' + uid + '/items/' + docId).delete().catch(() => {}),
+      deleteVideoLink(d.videoId, shortId).catch(() => {})
     ]);
 
     return { ok: true };
@@ -474,10 +514,10 @@ exports.submovieGuard = onCall({
     let policy;
     try { policy=validateReservation(d); }
     catch(error) { throw new HttpsError('invalid-argument',error.message); }
-    const {name,contentType}=policy;
+    const {name,contentType,ext}=policy;
     const publicationId=randomUUID();
-    const publishedObjectName='videos/'+publicationId+'_'+name;
-    const objectName='video-uploads/'+uid+'/'+publicationId+'_'+name;
+    const publishedObjectName='videos/'+publicationId+'.'+ext;
+    const objectName='video-uploads/'+uid+'/'+publicationId+'.'+ext;
 
     return db.runTransaction(async tx => {
       const now = Date.now();

@@ -62,13 +62,14 @@ function safeUid(value) {
   return trimmed;
 }
 
-function safeVideoHref(videoId, validVideoPath) {
+function safeVideoHref(videoId, validVideoPath, videoUrlParam = null) {
   if (!validVideoPath(videoId)) return '';
   try {
+    const param = typeof videoUrlParam === 'function' ? (videoUrlParam(videoId) || videoId) : videoId;
     const url = new URL(window.location.pathname, window.location.origin);
     url.search = '';
     url.hash = '';
-    url.searchParams.set('v', videoId);
+    url.searchParams.set('v', param);
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
     if (url.origin !== window.location.origin) return '';
     return url.pathname + url.search;
@@ -112,6 +113,7 @@ export function mountNotificationPanel(deps) {
     isMutedComment,
     normalizeText,
     validVideoPath,
+    videoUrlParam,
     validCommentImagePath,
     watchVideo,
     showMyProfile,
@@ -618,7 +620,7 @@ export function mountNotificationPanel(deps) {
       document.body.classList.contains('watch-mode');
 
     if (alreadyWatchingSame) {
-      const nextUrl = safeVideoHref(videoId, validVideoPath);
+      const nextUrl = safeVideoHref(videoId, validVideoPath, videoUrlParam);
       if (nextUrl && window.location.pathname + window.location.search !== nextUrl) {
         window.history.pushState(null, '', nextUrl);
       }
@@ -773,7 +775,7 @@ export function mountNotificationPanel(deps) {
     const initialThumb = safeImageUrl(
       data.thumbUrl || data.thumbnailUrl || prefetchedVideo?.thumbUrl || ''
     );
-    const safeHref = safeVideoHref(videoId, validVideoPath);
+    const safeHref = safeVideoHref(videoId, validVideoPath, videoUrlParam);
 
     // Build video card header (clickable link to open video directly in SPA)
     const videoCard = document.createElement('a');

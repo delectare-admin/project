@@ -15,7 +15,8 @@ function visInfo(vis){
  return{id:'public',icon:'globe',label:t("公開"),cls:'is-public'};
 }
 function visibilityOptions(){return[['public',t("公開")],['unlisted',t("限定公開")],['private',t("非公開")]];}
-function videoShareUrl(v){const u=new URL(location.pathname,location.origin);u.searchParams.set('v',v.itemRef.fullPath);return u.href;}
+const SHORT_ID_RE=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz]{11,12}$/;
+function videoShareUrl(v){const u=new URL(location.pathname,location.origin);const sid=v?.shortId||v?.originalCustomMetadata?.shortId||'';u.searchParams.set('v',SHORT_ID_RE.test(sid)?sid:v.itemRef.fullPath);return u.href;}
 function field(label,{value='',tag='input',type='text',help='',maxLength}={}){const box=el('label','yl-field'),title=el('span','',label),input=el(tag);if(tag==='input')input.type=type;if(type!=='file')input.value=value;if(maxLength)input.maxLength=maxLength;box.append(title,input);if(help)box.append(el('small','',help));return{box,input};}
 function selectField(label,options,value){const f=field(label,{tag:'select'});for(const [id,text]of options){const o=el('option','',text);o.value=id;f.input.append(o);}f.input.value=value;return f;}
 function checkbox(label,checked){const f=field(label,{type:'checkbox'});f.box.className='yl-check';f.input.checked=checked;f.box.prepend(f.input);return f;}

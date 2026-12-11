@@ -5,7 +5,7 @@
   <!-- セキュリティ設定：scriptの本文を変更した場合は、script-srcのsha256ハッシュも再計算してください。
        HTMLだけで設定できないX-Frame-Options等の代わりに、無効なmetaタグは追加していません。 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-axf+EKunl1rZjyzpTrTUR2LzaWyBTF2FT1LPcZJfOdc=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
+    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-UlByc9dgylpXoXRNmWma4f28vyTjCyD7swXOI+mqC18=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
     script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' https: data: blob:;
@@ -4656,7 +4656,7 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
   <script type="module">import {t,th,locale,compactCount,mountLanguageSettings,hasSavedLanguage} from './assets/site-language-v1.mjs?v=20261024-1';
 
     import {createCardMenuManager} from './assets/card-menu-v1.mjs?v=20261121-1';
-    import {mountNotificationPanel} from './assets/notification-panel-v1.mjs?v=20261124-1';
+    import {mountNotificationPanel} from './assets/notification-panel-v1.mjs?v=20261211-shortid1';
     let channelPage=null;
     let channelPagePromise=null;
     let uploadSettingsModulePromise=null;
@@ -4686,14 +4686,14 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
     }
     import {createUiIcon,setUiIcon,uiIconMarkup} from "./assets/ui-icons-v1.mjs?v=20261022";
     import {createRatingFeedback} from "./assets/interaction-feedback-v1.mjs?v=20261022-1";
-    import {mountCreatorLab} from "./assets/creator-lab-v1.mjs?v=20261024-language1";
+    import {mountCreatorLab} from "./assets/creator-lab-v1.mjs?v=20261211-shortid1";
     import {recommendationOrder} from "./assets/creator-lab-model-v1.mjs?v=20261024-language1";
     import {mountWatchProgress,followingOrder} from "./assets/watch-progress-v1.mjs?v=20261024-language1";
     import {mountCommunityFeatures} from "./assets/community-features-v1.mjs?v=20261024-language1";
     let creatorLab=null;
     let watchProgress=null,communityFeatures=null;
     let followingFeedSeed=Math.floor(Math.random()*4294967296);
-    import {VideoPager,orderedVideos,validVideoPath,trustedMediaUrl,windowForDanmaku,loadVerifiedScript,startupBandwidthProfile,createPlaybackPrefetcher,createTtffTracker} from "./assets/site-performance-v1.mjs?v=20261127-ttff1";
+    import {VideoPager,orderedVideos,validShortId,validVideoPath,trustedMediaUrl,windowForDanmaku,loadVerifiedScript,startupBandwidthProfile,createPlaybackPrefetcher,createTtffTracker} from "./assets/site-performance-v1.mjs?v=20261211-shortid1";
     import {createSearchEngine,normalizeSearchText,RELEVANCE_BOOST_GATE} from "./assets/search-engine-v1.mjs?v=20261127-1";
     const loadSearchEngine=()=>loadVerifiedScript(document,"https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js","sha384-it1zrjZg9Wow4/YazUTfchZX61ulfA0SAtXufVXx9G1XPgBIk+aLylHM5lWl03Bi","Fuse");
     const loadHlsEngine=()=>loadVerifiedScript(document,"https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js","sha384-cciJ0zi8d1uMKC2zJd7jvPY4HQt7W4ByUI/FlMkltvBi31aW61rcpVBhpmW8/NwX","Hls");
@@ -4783,6 +4783,56 @@ async function getSubmovieAppCheckToken(force=false){
       if (layout) layout.hidden = false;
     }
 
+    const shortIdByPath = new Map();
+    const pathByShortId = new Map();
+    function rememberVideoShortId(fullPath, shortId) {
+      if (!validVideoPath(fullPath) || !validShortId(shortId)) return;
+      shortIdByPath.set(fullPath, shortId);
+      pathByShortId.set(shortId, fullPath);
+    }
+    function getVideoShortId(videoOrId) {
+      if (typeof videoOrId === 'string') {
+        if (validShortId(videoOrId)) return videoOrId;
+        const cached = shortIdByPath.get(videoOrId);
+        if (validShortId(cached)) return cached;
+        const found = typeof allVideos !== 'undefined' && Array.isArray(allVideos)
+          ? allVideos.find(v => v?.itemRef?.fullPath === videoOrId)
+          : null;
+        const sid = found?.shortId || found?.originalCustomMetadata?.shortId || '';
+        if (validShortId(sid)) {
+          rememberVideoShortId(videoOrId, sid);
+          return sid;
+        }
+        return '';
+      }
+      if (videoOrId && typeof videoOrId === 'object') {
+        const sid = videoOrId.shortId || videoOrId.originalCustomMetadata?.shortId || '';
+        const fullPath = videoOrId.itemRef?.fullPath || '';
+        if (validShortId(sid)) {
+          if (fullPath) rememberVideoShortId(fullPath, sid);
+          return sid;
+        }
+        if (fullPath) return getVideoShortId(fullPath);
+      }
+      return '';
+    }
+    function videoUrlParam(videoOrId) {
+      const sid = getVideoShortId(videoOrId);
+      if (sid) return sid;
+      if (typeof videoOrId === 'string') return videoOrId;
+      return videoOrId?.itemRef?.fullPath || '';
+    }
+    function videoUrlFor(videoOrId, { absolute = false } = {}) {
+      const param = videoUrlParam(videoOrId);
+      if (!param) return '';
+      if (absolute) {
+        const url = new URL(window.location.pathname, window.location.origin);
+        url.searchParams.set('v', param);
+        return url.href;
+      }
+      return window.location.pathname + '?v=' + encodeURIComponent(param);
+    }
+
     function showPrivateVideoGate(videoId, updateUrl = false) {
       creatorLab?.route("watch");
       creatorLab?.closeMenu();
@@ -4806,8 +4856,8 @@ async function getSubmovieAppCheckToken(force=false){
       if (gate) gate.hidden = false;
       updateWatchVisibilityBadge('public');
       if (updateUrl && videoId) {
-        const nextUrl = window.location.pathname + '?v=' + encodeURIComponent(videoId);
-        if (window.location.pathname + window.location.search !== nextUrl) {
+        const nextUrl = videoUrlFor(videoId);
+        if (nextUrl && window.location.pathname + window.location.search !== nextUrl) {
           window.history.pushState(null, '', nextUrl);
         }
       }
@@ -5947,6 +5997,19 @@ async function loadVideoInteractionSettings(videoData) {
     if (request !== videoPolicyRequest || currentVideoId !== videoId ||
         !document.body.classList.contains('watch-mode')) return;
     videoData.originalCustomMetadata = metadata.customMetadata || {};
+    const freshShortId = validShortId(videoData.originalCustomMetadata.shortId)
+      ? videoData.originalCustomMetadata.shortId : '';
+    if (freshShortId) {
+      videoData.shortId = freshShortId;
+      rememberVideoShortId(videoId, freshShortId);
+      const currentParam = (new URLSearchParams(window.location.search).get('v') || '').trim();
+      if (currentParam === videoId) {
+        const shortUrl = window.location.pathname + '?v=' + encodeURIComponent(freshShortId);
+        if (window.location.pathname + window.location.search !== shortUrl) {
+          window.history.replaceState(window.history.state, '', shortUrl);
+        }
+      }
+    }
     currentVideoPolicy = {
       ...parseVideoInteractionSettings(videoData.originalCustomMetadata),
       videoId, pending: false, unavailable: false
@@ -6930,8 +6993,10 @@ let videoPager=null;
 let completeCatalogRequest=null;
 function videoFromMetadata(itemRef,metadata){
  const cm=metadata.customMetadata||{};
+ const shortId=validShortId(cm.shortId)?cm.shortId:'';
+ if(shortId&&itemRef?.fullPath)rememberVideoShortId(itemRef.fullPath,shortId);
  return {url:'',hlsUrl:cm.hlsSourceGeneration===String(metadata.generation)?trustedMediaUrl(cm.hlsUrl||'',firebaseConfig.storageBucket):'',
- title:cm.title||itemRef.name,itemRef,uploaderUid:cm.uploaderUid||null,uploaderName:cm.uploaderName||'ゲスト',thumbUrl:cm.thumbUrl||null,
+ title:cm.title||itemRef.name,itemRef,shortId,uploaderUid:cm.uploaderUid||null,uploaderName:cm.uploaderName||'ゲスト',thumbUrl:cm.thumbUrl||null,
  category:cm.category||'その他',desc:cm.desc||'',uploadedAt:metadata.timeCreated||'',visibility:normalizeVisibility(cm.visibility),originalCustomMetadata:cm,generation:String(metadata.generation||'')};
 }
 function videoFromCatalog(data){
@@ -7036,8 +7101,11 @@ function readVideoListCache() {
         throw new Error('Invalid cached path');
       }
 
+      const sid = validShortId(data.shortId) ? data.shortId : '';
+      if (sid) rememberVideoShortId(fullPath, sid);
       return {
         ...data,
+        shortId: sid,
         itemRef: ref(storage, fullPath)
       };
     });
@@ -7804,7 +7872,7 @@ async function fillHomeCard(card, v) {
 
         // 動画ごとのURLを作成
 const videoPageUrl = new URL(window.location.pathname, window.location.origin);
-videoPageUrl.searchParams.set('v', v.itemRef.fullPath);
+videoPageUrl.searchParams.set('v', videoUrlParam(v));
 
 // サムネイルとタイトルを、それぞれリンクで囲む
 gridItem.querySelectorAll('.thumbnail-img, .grid-title').forEach(element => {
@@ -7901,7 +7969,7 @@ gridItem.addEventListener('click', event => {
         item.innerHTML = `${thumbnailHtml(v)}<div class="info grid-item-info"><div class="grid-item-text"><div class="info-title"></div><div class="grid-author info-author"></div></div></div>`;
         item.querySelector('.info-title').textContent = v.title || '';
         item.querySelector('.info-author').textContent = resolveProfileName(v.uploaderUid, v.uploaderName);
-        const page = new URL(location.pathname, location.origin); page.searchParams.set('v', v.itemRef.fullPath);
+        const page = new URL(location.pathname, location.origin); page.searchParams.set('v', videoUrlParam(v));
         for (const element of item.querySelectorAll('.thumbnail-img, .info-title')) {
           const link = document.createElement('a'); link.href = page.href; link.className = 'video-page-link';
           if (element.classList.contains('thumbnail-img')) link.setAttribute('aria-label', t("{0}を再生", v.title || '動画'));
@@ -8085,6 +8153,11 @@ async function watchVideo(videoData, options = {}) {
   // --- 最優先：HLS / 動画ストリーム読み込み開始（Firestore等を待たない） ---
   stopMainPlayback({ keepPrefetchId: videoId });
   currentVideoId = videoId;
+  const watchShortId = videoData.shortId || videoData.originalCustomMetadata?.shortId || '';
+  if (validShortId(watchShortId)) {
+    videoData.shortId = watchShortId;
+    rememberVideoShortId(videoId, watchShortId);
+  }
   watchProgress?.start(videoId);
   const thisPlayback = playbackGeneration;
   const hlsPreloaded = Boolean(window.Hls);
@@ -8321,8 +8394,8 @@ async function watchVideo(videoData, options = {}) {
   blockUserBtn.style.display = (currentUser && currentUser.uid !== videoData.uploaderUid) ? 'block' : 'none';
 
   if (updateUrl) {
-    const nextUrl = window.location.pathname + '?v=' + encodeURIComponent(videoId);
-    if (window.location.pathname + window.location.search !== nextUrl) {
+    const nextUrl = videoUrlFor(videoData);
+    if (nextUrl && window.location.pathname + window.location.search !== nextUrl) {
       window.history.pushState(null, '', nextUrl);
     }
   }
@@ -8473,8 +8546,8 @@ function restoreBrowseMiniWatch({ updateUrl = true } = {}) {
   document.title = browseMini.title;
 
   if (updateUrl) {
-    const url = window.location.pathname + '?v=' + encodeURIComponent(currentVideoId);
-    if (window.location.pathname + window.location.search !== url) {
+    const url = videoUrlFor(currentVideoId);
+    if (url && window.location.pathname + window.location.search !== url) {
       window.history.pushState(null, '', url);
     }
   }
@@ -8746,8 +8819,8 @@ pipBtn.addEventListener('click', async () => {
           watchScreen.style.display = 'block';
           document.body.classList.add('watch-mode');
           document.title = returnTitle;
-          const url = window.location.pathname + '?v=' + encodeURIComponent(returnVideoId);
-          if (window.location.pathname + window.location.search !== url) {
+          const url = videoUrlFor(returnVideoId);
+          if (url && window.location.pathname + window.location.search !== url) {
             window.history.pushState(null, '', url);
           }
           restorePlayer();
@@ -11068,6 +11141,9 @@ mainVideo.addEventListener('emptied', () => {
           const [downloadURL, savedMetadata] = await Promise.all([
             getDownloadURL(uploadedRef), getMetadata(uploadedRef)
           ]);
+          const uploadedShortId = validShortId(savedMetadata.customMetadata?.shortId)
+            ? savedMetadata.customMetadata.shortId : '';
+          if (uploadedShortId) rememberVideoShortId(uploadedRef.fullPath, uploadedShortId);
 
           if (auth.currentUser?.uid === uploadUser.uid) {
             uploadModal.classList.remove('active');
@@ -11079,6 +11155,7 @@ mainVideo.addEventListener('emptied', () => {
               category: uploadDetails.category,
               visibility: uploadDetails.visibility,
               itemRef: uploadedRef,
+              shortId: uploadedShortId,
               uploaderName: uploadDetails.uploaderName,
               uploaderUid: uploadUser.uid,
               thumbUrl: finalThumbUrl,
@@ -11983,7 +12060,12 @@ await uploadBytes(thumbRef, thumbFile, {
 
     const shareModal = document.getElementById('shareModal');
     const shareLinkInput = document.getElementById('shareLinkInput');
-    document.getElementById('shareBtn').addEventListener('click', () => { shareLinkInput.value = window.location.href; shareModal.classList.add('active'); });
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      shareLinkInput.value = currentVideoId
+        ? (videoUrlFor(currentVideoId, { absolute: true }) || window.location.href)
+        : window.location.href;
+      shareModal.classList.add('active');
+    });
     document.getElementById('closeShareModalBtn').addEventListener('click', () => shareModal.classList.remove('active'));
     document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
       navigator.clipboard.writeText(shareLinkInput.value).then(() => { const btn = document.getElementById('copyShareLinkBtn'); btn.textContent = t("コピー完了！"); setTimeout(() => btn.textContent = t("コピー"), 2000); });
@@ -11995,10 +12077,67 @@ await uploadBytes(thumbRef, thumbFile, {
     let directVideoRequest=0;
     async function openVideoFromUrl(){
       const startedAt=performance.now();
-      const request=++directVideoRequest,videoId=new URLSearchParams(location.search).get('v');
-      if(!videoId){goHome({updateUrl:false});return;}
-      if(!validVideoPath(videoId)){console.warn('動画URLを確認してください。');return;}
-      if(videoId===currentVideoId&&document.body.classList.contains('watch-mode'))return;
+      const request=++directVideoRequest;
+      const rawParam=(new URLSearchParams(location.search).get('v')||'').trim();
+      if(!rawParam){goHome({updateUrl:false});return;}
+      let videoId='',resolvedShortId='';
+      if(validShortId(rawParam)){
+        resolvedShortId=rawParam;
+        videoId=pathByShortId.get(rawParam)
+          ||allVideos.find(v=>v.shortId===rawParam)?.itemRef?.fullPath
+          ||readVideoListCache()?.find(v=>v.shortId===rawParam)?.itemRef?.fullPath
+          ||'';
+        if(!videoId){
+          let linkSnap=null,linkError=null;
+          try{
+            linkSnap=await getDoc(doc(db,'videoLinks',rawParam));
+          }catch(error){
+            linkError=error;
+            if((error?.code==='permission-denied'||error?.code==='unauthenticated')&&!authInitialized){
+              await authReadyPromise;
+              if(request!==directVideoRequest)return;
+              if(auth.currentUser&&!auth.currentUser.isAnonymous){
+                try{linkSnap=await getDoc(doc(db,'videoLinks',rawParam));linkError=null;}catch(retryErr){linkError=retryErr;}
+              }
+            }
+          }
+          if(request!==directVideoRequest||(new URLSearchParams(location.search).get('v')||'').trim()!==rawParam)return;
+          if(linkError){
+            if(linkError.code==='permission-denied'||linkError.code==='unauthenticated'){
+              showPrivateVideoGate(rawParam,false);
+              return;
+            }
+            console.warn('動画リンクを解決できませんでした:',linkError.code||'network');
+            return;
+          }
+          if(!linkSnap||!linkSnap.exists()){
+            console.warn('動画が見つかりません:',rawParam);
+            return;
+          }
+          const linkData=linkSnap.data()||{};
+          if(!validVideoPath(linkData.fullPath)){
+            console.warn('動画リンクの参照先を確認してください。');
+            return;
+          }
+          videoId=linkData.fullPath;
+          rememberVideoShortId(videoId,rawParam);
+        }
+      }else if(validVideoPath(rawParam)){
+        videoId=rawParam;
+      }else{
+        console.warn('動画URLを確認してください。');
+        return;
+      }
+      if(videoId===currentVideoId&&document.body.classList.contains('watch-mode')){
+        const knownShort=resolvedShortId||getVideoShortId(videoId);
+        if(knownShort&&rawParam!==knownShort){
+          const shortUrl=window.location.pathname+'?v='+encodeURIComponent(knownShort);
+          if(window.location.pathname+window.location.search!==shortUrl){
+            window.history.replaceState(window.history.state,'',shortUrl);
+          }
+        }
+        return;
+      }
       let target=allVideos.find(v=>v.itemRef.fullPath===videoId);
       if(!target){
         const cachedList=readVideoListCache();
@@ -12021,7 +12160,7 @@ await uploadBytes(thumbRef, thumbFile, {
           if(!metadata){
             if(request!==directVideoRequest)return;
             if(error?.code==='storage/unauthorized'||error?.code==='permission-denied'){
-              showPrivateVideoGate(videoId,false);
+              showPrivateVideoGate(resolvedShortId||videoId,false);
               return;
             }
             console.warn('動画を読み込めませんでした:',error?.code||'network');
@@ -12031,7 +12170,18 @@ await uploadBytes(thumbRef, thumbFile, {
         target=videoFromMetadata(itemRef,metadata);
         target.freshMetadata=metadata;
       }
-      if(request!==directVideoRequest||new URLSearchParams(location.search).get('v')!==videoId)return;
+      if(request!==directVideoRequest||(new URLSearchParams(location.search).get('v')||'').trim()!==rawParam)return;
+      if(resolvedShortId&&!target.shortId){
+        target.shortId=resolvedShortId;
+        rememberVideoShortId(videoId,resolvedShortId);
+      }
+      const canonicalShortId=target.shortId||getVideoShortId(videoId);
+      if(canonicalShortId&&rawParam!==canonicalShortId){
+        const shortUrl=window.location.pathname+'?v='+encodeURIComponent(canonicalShortId);
+        if(window.location.pathname+window.location.search!==shortUrl){
+          window.history.replaceState(window.history.state,'',shortUrl);
+        }
+      }
       if(isPublicVideo(target))mergeVideoEntries([target]);
       void watchVideo(target,{updateUrl:false,source:'url',startedAt});
     }
@@ -12756,7 +12906,7 @@ function renderMyPage() {
       registerPrefetchCard(link, v);
 
       const url = new URL(location.pathname, location.origin);
-      url.searchParams.set('v', v.itemRef.fullPath);
+      url.searchParams.set('v', videoUrlParam(v));
       link.href = url.href;
 
       link.innerHTML = thumbnailHtml(v);
@@ -14816,6 +14966,7 @@ mountNotificationPanel({
   isMutedComment: text => subMovieIsMuted(text),
   normalizeText: value => subMovieNormalize(value),
   validVideoPath,
+  videoUrlParam,
   validCommentImagePath,
   watchVideo,
   showMyProfile,
