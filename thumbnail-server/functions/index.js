@@ -13,7 +13,7 @@ const {pipeline}=require('node:stream/promises');
 const {mkdtemp,rm,readFile,open,stat}=require('node:fs/promises');
 const {tmpdir}=require('node:os');
 const path=require('node:path');
-const {createHash,randomUUID}=require('node:crypto');
+const {createHash,randomInt,randomUUID}=require('node:crypto');
 initializeApp();
 const BUCKET='testo-movie-site.firebasestorage.app';
 const REGION='us-east1';
@@ -23,6 +23,39 @@ const validateOptions={...options,memory:'4GiB',cpu:2,maxInstances:2};
 const FASTSTART_MAX_BYTES=256*1024*1024;
 const FASTSTART_BUDGET_MS=240000;
 const VALIDATION_LEASE_MS=10*60*1000;
+const SHORT_ID_ALPHABET='23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz';
+const SHORT_ID_LENGTH=11;
+const SHORT_ID_RE=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz]{11,12}$/;
+function isValidShortId(value) {
+  return typeof value==='string'&&SHORT_ID_RE.test(value);
+}
+function generateShortId(length=SHORT_ID_LENGTH) {
+  let out='';
+  for (let i=0; i<length; i++) out+=SHORT_ID_ALPHABET[randomInt(0,SHORT_ID_ALPHABET.length)];
+  return out;
+}
+async function claimVideoLink(database,{preferredShortId='',fullPath,visibility,uploaderUid}) {
+  const record={fullPath,visibility,uploaderUid:uploaderUid||'',updatedAt:Date.now()};
+  const tryIds=isValidShortId(preferredShortId)?[preferredShortId]:[];
+  for (let attempt=0; attempt<8; attempt++) {
+    const candidate=tryIds[attempt]||generateShortId();
+    const ref=database.doc('videoLinks/'+candidate);
+    const outcome=await database.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      if (!snap.exists) {
+        tx.create(ref,{shortId:candidate,...record});
+        return 'created';
+      }
+      if (snap.data()?.fullPath===fullPath) {
+        tx.set(ref,{shortId:candidate,...record});
+        return 'reused';
+      }
+      return 'collision';
+    });
+    if (outcome!=='collision') return {shortId:candidate,created:outcome==='created'};
+  }
+  throw new Error('short-id-allocation-failed');
+}
 function checkPathExists(filePath) {
   if (!filePath||typeof filePath!=='string') return false;
   try { return existsSync(filePath); } catch { return false; }
@@ -490,7 +523,7 @@ async function inspectPrivateUpload(name,generation) {
        ticket.bucket!==BUCKET||metadata.metadata?.uploaderUid!==ticket.uid||
        Number(metadata.size)!==ticket.size||metadata.contentType!==ticket.contentType||
        !name.startsWith('video-uploads/'+ticket.uid+'/')||
-       !/^videos\/[A-Za-z0-9-]+_/.test(ticket.publishedObjectName||''))return false;
+       !/^videos\/[A-Za-z0-9-]+(?:_|\.[a-z0-9]+$)/.test(ticket.publishedObjectName||''))return false;
     const now=Date.now();
     if(ticket.status==='validating'&&Number(ticket.validationLeaseUntil)>now)return 'busy';
     const attempts=Number(ticket.validationAttempts)||0;
@@ -587,10 +620,18 @@ async function inspectPrivateUpload(name,generation) {
     stage='profile';
     const profile=await database.doc('users/'+ticket.uid).get();
     const author=String(profile.data()?.channelName||'ユーザー').slice(0,200);
-    const finalMetadata={...details,visibility:details.visibility||'public',uploaderUid:ticket.uid,uploaderName:author,uploadTicketId:ticketId,
-      uploadValidation:'ready',validatedDuration:String(info.duration),validatedPolicyVersion:String(POLICY_VERSION),firebaseStorageDownloadTokens:randomUUID()};
     const current=await ticketRef.get();
     if(!current.exists||!current.data().active||current.data().validationLease!==lease)return 'cancelled';
+    const visibility=details.visibility||'public';
+    const claimedLink=await claimVideoLink(database,{
+      preferredShortId:current.data().shortId||ticket.shortId||'',
+      fullPath:ticket.publishedObjectName,
+      visibility,
+      uploaderUid:ticket.uid
+    });
+    let publishedShortId=claimedLink.shortId;
+    const finalMetadata={...details,visibility,shortId:publishedShortId,uploaderUid:ticket.uid,uploaderName:author,uploadTicketId:ticketId,
+      uploadValidation:'ready',validatedDuration:String(info.duration),validatedPolicyVersion:String(POLICY_VERSION),firebaseStorageDownloadTokens:randomUUID()};
     stage='publish';
     const destination=bucket.file(ticket.publishedObjectName);
     const publishCopy=()=>stageFile.copy(destination,{preconditionOpts:{ifGenerationMatch:0},
@@ -612,12 +653,32 @@ async function inspectPrivateUpload(name,generation) {
       if(faststartPath) await publishFaststart();
       else await publishCopy();
     } catch(error) {
-      if(Number(error.code)!==412)throw error;
+      if(Number(error.code)!==412) {
+        if(claimedLink.created) {
+          await database.runTransaction(async tx=>{
+            const ref=database.doc('videoLinks/'+publishedShortId);
+            const snap=await tx.get(ref);
+            if(snap.exists&&snap.data()?.fullPath===ticket.publishedObjectName)tx.delete(ref);
+          }).catch(()=>{});
+        }
+        throw error;
+      }
       const [existing]=await destination.getMetadata();
       if(existing.metadata?.uploadTicketId!==ticketId||existing.metadata?.uploadValidation!=='ready')throw new Error('publication-conflict');
+      if(isValidShortId(existing.metadata?.shortId)&&existing.metadata.shortId!==publishedShortId) {
+        if(claimedLink.created) {
+          await database.runTransaction(async tx=>{
+            const ref=database.doc('videoLinks/'+publishedShortId);
+            const snap=await tx.get(ref);
+            if(snap.exists&&snap.data()?.fullPath===ticket.publishedObjectName)tx.delete(ref);
+          }).catch(()=>{});
+        }
+        publishedShortId=existing.metadata.shortId;
+        await claimVideoLink(database,{preferredShortId:publishedShortId,fullPath:ticket.publishedObjectName,visibility,uploaderUid:ticket.uid});
+      }
     }
     stage='finalize';
-    await finish({status:'ready',durationSeconds:info.duration,publishedAt:FieldValue.serverTimestamp(),lastFailure:FieldValue.delete()});
+    await finish({status:'ready',shortId:publishedShortId,durationSeconds:info.duration,publishedAt:FieldValue.serverTimestamp(),lastFailure:FieldValue.delete()});
     await database.doc('videoUploadSessions/'+ticketId).delete().catch(()=>{});
     // Generation pinning prevents deletion of any replacement object.
     await stageFile.delete({ifGenerationMatch:String(generation)}).catch(error=>{if(Number(error.code)!==404)logger.warn('upload-stage-cleanup',{code:error.code||''});});

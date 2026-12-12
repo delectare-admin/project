@@ -1,17 +1,106 @@
 'use strict';
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {randomUUID}=require('node:crypto'),{Transform}=require('node:stream'),{pipeline}=require('node:stream/promises');
-const {PROFILE,MAX_SOURCE_BYTES,MAX_SECONDS,validName,idFor,jobFor,catalogEntry,planFor,ffmpegArgs,rewriteVariant,masterPlaylist,mediaUrl}=require('./media-plan.cjs');
+const {PROFILE,MAX_SOURCE_BYTES,MAX_SECONDS,isValidShortId,generateShortId,validName,idFor,jobFor,catalogEntry,planFor,ffmpegArgs,rewriteVariant,masterPlaylist,mediaUrl}=require('./media-plan.cjs');
 const {run,listOutput}=require('./media-tools.cjs');
 const BUCKET='testo-movie-site.firebasestorage.app',DAY_LIMIT=10,ATTEMPT_LIMIT=3,LEASE_MS=11*60*1000;
 function createService({db,storage,FieldValue,logger,now=Date.now}){
  const bucket=storage.bucket(BUCKET),lock=db.doc('streamingControl/worker');
  async function getSource(name){try{return(await bucket.file(name).getMetadata())[0];}catch(e){if(Number(e.code)===404)return null;throw e;}}
+ async function claimVideoLink(name,visibility,ownerUid,preferredShortId=''){
+  const tryIds=isValidShortId(preferredShortId)?[preferredShortId]:[];
+  for(let attempt=0;attempt<8;attempt++){
+   const candidate=tryIds[attempt]||generateShortId();
+   const ref=db.doc('videoLinks/'+candidate);
+   const outcome=await db.runTransaction(async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists){
+     tx.create(ref,{shortId:candidate,fullPath:name,visibility,uploaderUid:ownerUid||'',updatedAt:now()});
+     return 'created';
+    }
+    const existing=snap.data()||{};
+    if(existing.fullPath===name){
+     if(existing.visibility!==visibility||existing.uploaderUid!==(ownerUid||'')||existing.shortId!==candidate){
+      tx.set(ref,{shortId:candidate,fullPath:name,visibility,uploaderUid:ownerUid||'',updatedAt:now()});
+     }
+     return 'reused';
+    }
+    return 'collision';
+   });
+   if(outcome!=='collision')return {shortId:candidate,created:outcome==='created'};
+  }
+  throw Error('short-id-allocation-failed');
+ }
+ async function deleteVideoLink(name,shortId){
+  if(!isValidShortId(shortId))return;
+  const ref=db.doc('videoLinks/'+shortId);
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(ref);
+   if(snap.exists&&snap.data()?.fullPath===name)tx.delete(ref);
+  });
+ }
+ async function ensureShortId(name,initialMetadata,visibility,ownerUid){
+  let meta=initialMetadata;
+  for(let retry=0;retry<4;retry++){
+   const existingShortId=meta.metadata?.shortId;
+   if(isValidShortId(existingShortId)){
+    const claimed=await claimVideoLink(name,visibility,ownerUid,existingShortId);
+    if(claimed.shortId===existingShortId)return meta;
+    try{
+     const [updated]=await bucket.file(name).setMetadata(
+      {metadata:{...(meta.metadata||{}),shortId:claimed.shortId}},
+      {ifGenerationMatch:meta.generation,ifMetagenerationMatch:meta.metageneration}
+     );
+     return updated||{...meta,metadata:{...(meta.metadata||{}),shortId:claimed.shortId}};
+    }catch(error){
+     if(claimed.created)await deleteVideoLink(name,claimed.shortId).catch(()=>{});
+     if(Number(error.code)!==412)throw error;
+     meta=await getSource(name);
+     if(!meta)return null;
+     continue;
+    }
+   }
+   const claimed=await claimVideoLink(name,visibility,ownerUid);
+   try{
+    const [updated]=await bucket.file(name).setMetadata(
+     {metadata:{...(meta.metadata||{}),shortId:claimed.shortId}},
+     {ifGenerationMatch:meta.generation,ifMetagenerationMatch:meta.metageneration}
+    );
+    return updated||{...meta,metadata:{...(meta.metadata||{}),shortId:claimed.shortId}};
+   }catch(error){
+    if(Number(error.code)!==412){
+     if(claimed.created)await deleteVideoLink(name,claimed.shortId).catch(()=>{});
+     throw error;
+    }
+    const latest=await getSource(name);
+    if(!latest){
+     if(claimed.created)await deleteVideoLink(name,claimed.shortId).catch(()=>{});
+     return null;
+    }
+    if(isValidShortId(latest.metadata?.shortId)&&latest.metadata.shortId!==claimed.shortId){
+     if(claimed.created)await deleteVideoLink(name,claimed.shortId).catch(()=>{});
+    }
+    meta=latest;
+   }
+  }
+  return meta;
+ }
  async function syncSource(name){
   if(!validName(name))return;
-  const docId=idFor(name),metadata=await getSource(name),entry=metadata&&catalogEntry(name,metadata),catalog=db.doc('videoCatalog/'+docId);
+  const docId=idFor(name);
+  let metadata=await getSource(name),entry=metadata&&catalogEntry(name,metadata);
+  const catalog=db.doc('videoCatalog/'+docId);
   if(!entry){await catalog.delete().catch(()=>{});return;}
   const ownerUid=typeof entry.publicMetadata?.uploaderUid==='string'&&entry.publicMetadata.uploaderUid&&entry.publicMetadata.uploaderUid.length<=128&&!entry.publicMetadata.uploaderUid.includes('/')?entry.publicMetadata.uploaderUid:'';
+  try{
+   const syncedMeta=await ensureShortId(name,metadata,entry.visibility,ownerUid);
+   if(!syncedMeta){await catalog.delete().catch(()=>{});return;}
+   metadata=syncedMeta;
+   entry=catalogEntry(name,metadata);
+   if(!entry){await catalog.delete().catch(()=>{});return;}
+  }catch(error){
+   logger?.warn?.('video_short_id_sync_failed',{name,reason:error?.message||'unknown'});
+  }
   const indexOps=[];
   if(entry.visibility==='public'){
    const {visibility:_v,...publicRecord}=entry;
@@ -116,10 +205,13 @@ function createService({db,storage,FieldValue,logger,now=Date.now}){
   }
   return true;
  }
- async function deleted(name,generation){
+ async function deleted(name,generation,shortId=''){
   if(!validName(name)||!/^\d+$/.test(String(generation)))return;
   // Refreshing rather than blindly deleting protects a newer object with the same path.
   await syncSource(name);
+  if(isValidShortId(shortId)&&!(await getSource(name))){
+   await deleteVideoLink(name,shortId).catch(()=>{});
+  }
   const ref=db.doc('streamingJobs/'+jobFor(name,generation));
   await db.runTransaction(async tx=>{const job=await tx.get(ref);if(job.exists)tx.update(ref,{status:'cancelled',finishedAt:now()});});
   await bucket.deleteFiles({prefix:'hls/'+PROFILE+'/'+idFor(name)+'/'+generation+'/',force:true});

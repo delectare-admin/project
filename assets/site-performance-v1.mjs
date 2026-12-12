@@ -1,5 +1,7 @@
 // Small, dependency-free helpers. No authentication or security checks are bypassed.
 export const PAGE_SIZE=24;
+export const SHORT_ID_RE=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz]{11,12}$/;
+export function validShortId(value){return typeof value==='string'&&SHORT_ID_RE.test(value);}
 export function validVideoPath(value){return typeof value==='string'&&value.startsWith('videos/')&&value.length>7&&new TextEncoder().encode(value).length<=1500&&!/[\u0000-\u001f\u007f]/.test(value)&&!value.split('/').some(p=>p==='.'||p==='..');}
 export function trustedMediaUrl(value,bucket,prefix='hls/'){
  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname==='firebasestorage.googleapis.com'&&u.pathname.startsWith('/v0/b/'+bucket+'/o/')&&decodeURIComponent(u.pathname.split('/o/')[1]||'').startsWith(prefix)?u.href:'';}catch{return '';}

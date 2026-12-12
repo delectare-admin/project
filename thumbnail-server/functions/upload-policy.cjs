@@ -31,7 +31,7 @@ function validateReservation(data) {
   if (supplied&&supplied!=='application/octet-stream'&&!aliases.includes(supplied)) {
     throw invalid('動画の形式とファイル名が一致しません。');
   }
-  return {name:data.name.trim().replace(/[<>:"/\\|?*]/g,'_'),contentType:TYPES[suffix]};
+  return {name:data.name.trim().replace(/[<>:"/\\|?*]/g,'_'),contentType:TYPES[suffix],ext:suffix};
 }
 function validateProbe(value) {
   const streams=(Array.isArray(value.streams)?value.streams:[]).filter(s=>s.codec_type==='video'&&Number(s.disposition?.attached_pic||0)===0);
