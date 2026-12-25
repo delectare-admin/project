@@ -40,9 +40,10 @@ service cloud.firestore {
 
     match /comments/{commentId} {
       allow read: if true;
-      // All comment/danmaku creation (including anonymous danmaku) and text edits go through Cloud Functions only.
+      // All comment/danmaku creation (including anonymous comments/danmaku) and text edits go through Cloud Functions only.
       allow create: if false;
       allow update: if false;
+      // Anonymous comments have authorUid == null, so no client can delete them directly.
       allow delete: if signedIn()
         && resource.data.authorUid is string
         && resource.data.authorUid == request.auth.uid;
@@ -227,6 +228,8 @@ service cloud.firestore {
     match /commentRateLimits/{uid} { allow read, write: if false; }
     match /anonymousDanmakuControl/{id} { allow read, write: if false; }
     match /anonymousDanmakuRateLimits/{ipHash} { allow read, write: if false; }
+    match /anonymousCommentControl/{id} { allow read, write: if false; }
+    match /anonymousCommentRateLimits/{ipHash} { allow read, write: if false; }
 
     match /commentReports/{reportId} {
       allow create: if signedIn()

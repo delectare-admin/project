@@ -737,7 +737,23 @@ const EN = Object.freeze({"チャンネルをおすすめに表示しない": "D
   "投稿回数の上限に達しました。少し待ってから送信してください。": "Posting limit reached. Please wait a moment and try again.",
   "現在、未ログインでの弾幕投稿は利用できません。ログインして投稿してください。": "Anonymous danmaku posting is currently unavailable. Please sign in to post.",
   "弾幕を送信できませんでした。通信状態を確認して少し待ってから再試行してください。": "Could not send danmaku. Check your connection and try again shortly.",
-  "コメント・評価をするにはログインしてください。": "Sign in to comment or rate."
+  "コメント・評価をするにはログインしてください。": "Sign in to comment or rate.",
+  "返信・評価をするにはログインしてください。": "Sign in to reply or rate.",
+  "返信を投稿するには、ログインしてください。": "Sign in to post a reply.",
+  "未ログインでは返信できません。ログインして返信してください。": "Sign in to post a reply.",
+  "未ログイン（匿名）でコメントを追加（300文字まで・URL不可）...": "Add an anonymous comment (up to 300 chars, no URLs)…",
+  "未ログイン（匿名）でコメントできます（300文字まで・URL不可・連投制限あり）": "You can comment anonymously without signing in (up to 300 characters, no URLs, rate-limited).",
+  "未ログインのコメントは300文字以内で入力してください。": "Anonymous comments must be 300 characters or fewer.",
+  "未ログインのコメントの改行は5回までにしてください。": "Anonymous comments can contain up to 5 line breaks.",
+  "未ログインのコメントにはURLを含められません。": "URLs are not allowed in anonymous comments.",
+  "現在、未ログインでのコメント投稿は利用できません。ログインして投稿してください。": "Anonymous commenting is currently unavailable. Please sign in to comment.",
+  "現在、未ログインでのコメント投稿は一時停止しています。ログインして投稿してください。": "Anonymous commenting is currently paused. Please sign in to comment.",
+  "直近に同じ内容のコメントが投稿されています。内容を変えて少し待ってから送信してください。": "You recently posted the same comment. Change the text or wait a moment before trying again.",
+  "コメントを送信できませんでした。通信状態を確認して少し待ってから再試行してください。": "Could not send comment. Check your connection and try again shortly.",
+  "短時間に投稿が集中しています。あと{0}秒待ってから送信してください。": "Too many posts in a short time. Please wait {0} seconds and try again.",
+  "本日の未ログインコメントの投稿上限（1日20回）に達しました。ログインして投稿するか、明日またお試しください。": "You have reached today's anonymous comment limit (20 per day). Sign in to comment or try again tomorrow.",
+  "安全性を確認できませんでした。ページを再読み込みしてください。": "Could not verify security. Please reload the page.",
+  "コメントを入力してください。": "Please enter a comment."
 });
 // Local UI translations only. No location lookup, remote translation, or Firebase writes.
 const STORAGE_KEY = 'submovie-preferred-language-v1';

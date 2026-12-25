@@ -884,6 +884,25 @@ exports.submovieAnonymousDanmaku=onRequest({
  getIpSalt:()=>DANMAKU_IP_SALT.value()
 }));
 
+// Unauthenticated top-level video comment posting without Firebase Anonymous Auth.
+// Reuses DANMAKU_IP_SALT and App Check with an independent kill switch and stricter rate limits.
+const {createAnonymousCommentHandler}=require('./anonymous-comment.cjs');
+exports.submovieAnonymousComment=onRequest({
+ region:'asia-northeast1',
+ cors:['https://delectare-admin.github.io'],
+ secrets:[DANMAKU_IP_SALT],
+ timeoutSeconds:30,
+ memory:'256MiB',
+ maxInstances:5,
+ concurrency:20
+},createAnonymousCommentHandler({
+ db,
+ bucket,
+ FieldValue,
+ checkApp:appCheckGate.http,
+ getIpSalt:()=>DANMAKU_IP_SALT.value()
+}));
+
 
 // Creator administration uses a separate callable; existing posting/voting rules stay in the guard.
 const {createCreatorLab,creatorRuntimeSafe}=require('./creator-lab.cjs');

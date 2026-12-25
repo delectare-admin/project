@@ -5,7 +5,7 @@
   <!-- セキュリティ設定：scriptの本文を変更した場合は、script-srcのsha256ハッシュも再計算してください。
        HTMLだけで設定できないX-Frame-Options等の代わりに、無効なmetaタグは追加していません。 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-8+8kni+0zRvYKATxn5CPSj2n15kLAQfLeAkXylI4r4M=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
+    script-src 'self' https://www.gstatic.com/firebasejs/10.12.2/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/recaptcha/ https://cdn.jsdelivr.net/npm/fuse.js@7.2.0/dist/fuse.js https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js 'sha256-4HB/BISpSocXBA6gvhrf5V85OZmNWUnPlXgxCX1IeEU=' 'sha256-JPsSu1DdVMSa9B+1LWLIrYSbRjV3MTVisPUIeJVoX6s=' 'sha256-Pur3xFReHX2OSvobCwkdffOOszwV3CE6tuDY58o/VH4=' 'sha256-ddsqwdw+d6kXw0OPxaaVHH43FjaFO+819nGm1XMLMJg=' 'sha256-iWixhhcR55Z8YQIqFWdD6+QVZp4V128wIz/0j0HVEL8=' 'sha256-GNqOehzXqUsTFG4NjsejfvCQZRTvVYUpAO+22Y/bX5g=';
     script-src-attr 'none';
     style-src 'self' 'unsafe-inline';
     img-src 'self' https: data: blob:;
@@ -2802,9 +2802,45 @@ body > header #logoutBtn {
   box-sizing: border-box;
 }
 
-#commentComposer .comment-compose-actions {
+#commentComposer .comment-anon-meta {
   grid-column: 2;
   grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+}
+
+#commentComposer .comment-anon-meta[hidden] {
+  display: none !important;
+}
+
+.comment-anon-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: #eef3fb;
+  color: #1769aa;
+  border: 1px solid #c7dbf7;
+  user-select: none;
+}
+
+.comment-anon-notice {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5f6368;
+}
+
+#commentComposer .comment-compose-actions {
+  grid-column: 2;
+  grid-row: 3;
   justify-self: end;
   display: flex;
   align-items: center;
@@ -2836,7 +2872,7 @@ body > header #logoutBtn {
 
 #commentComposeStatus {
   grid-column: 2;
-  grid-row: 3;
+  grid-row: 4;
   margin: 0;
   color: #b3261e;
   font-size: 12px;
@@ -3791,6 +3827,8 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
 :root #commentComposer #commentCancelBtn {color:#f1f1f1 !important;}
 :root #commentComposer #commentCancelBtn:hover {background:#383838 !important;}
 :root #commentComposeStatus {color:#ffb4ab !important;}
+:root body .comment-anon-badge { background:rgba(62, 166, 255, 0.16) !important; color:#8ecaff !important; border-color:rgba(62, 166, 255, 0.4) !important; }
+:root body .comment-anon-notice { color:#aaa !important; }
 :root .video-interaction-settings {border:1px solid #3f3f3f !important;}
 :root .video-settings-help {color:#aaa !important;}
 :root .video-interaction-notice {color:#aaa !important;}
@@ -4425,6 +4463,11 @@ body.watch-mode.video-comments-disabled #mobileCommentsPreview { display: none !
                   placeholder="コメントを追加..."
                  data-ui-placeholder="コメントを追加..."></textarea>
 
+              <div id="commentAnonMeta" class="comment-anon-meta" hidden>
+                <span id="commentAnonBadge" class="comment-anon-badge" data-ui-copy="匿名">匿名</span>
+                <span id="commentAnonNotice" class="comment-anon-notice" role="note" data-ui-copy="未ログイン（匿名）でコメントできます（300文字まで・URL不可・連投制限あり）">未ログイン（匿名）でコメントできます（300文字まで・URL不可・連投制限あり）</span>
+              </div>
+
               <div id="commentComposeActions"
                   class="comment-compose-actions"
                   hidden>
@@ -4915,12 +4958,14 @@ const ratingFeedback = createRatingFeedback(() => ({
   uid: auth.currentUser?.uid || '', videoId: currentVideoId
 }));
 const ownPostFeedback = new Map();
+const immediateNormalComments = new Map();
 const replyPostPending = new Map();
 let ownPostVersion = 0;
 
 function clearOwnPostFeedback() {
   for (const entry of ownPostFeedback.values()) entry.node?.remove();
   ownPostFeedback.clear();
+  immediateNormalComments.clear();
   replyPostPending.clear();
   ownPostVersion++;
 }
@@ -4991,7 +5036,7 @@ document.addEventListener('focusin', event => {
   if (user && !user.isAnonymous) {
     lastCredentialWarm = Date.now();
     void Promise.allSettled([user.getIdToken(), getSubmovieAppCheckToken(false)]);
-  } else if (event.target.matches('#danmakuInput')) {
+  } else if (event.target.matches('#danmakuInput, #commentInput')) {
     lastCredentialWarm = Date.now();
     void getSubmovieAppCheckToken(false);
   }
@@ -5239,6 +5284,136 @@ async function sendAnonymousDanmaku({ videoId, text, videoTime, danmakuStyle }, 
     finishOwnPostFeedback(feedback, null);
     if (!error.limitNoticeShown) {
       const message = t("弾幕を送信できませんでした。通信状態を確認して少し待ってから再試行してください。");
+      if (sameContext()) showGuardNotice(anchor, { message });
+      error.limitNoticeShown = true;
+    }
+    throw error;
+  }
+}
+
+const ANONYMOUS_COMMENT_ENDPOINT = 'https://asia-northeast1-testo-movie-site.cloudfunctions.net/submovieAnonymousComment';
+const ANONYMOUS_COMMENT_MAX_LENGTH = 300;
+const ANONYMOUS_COMMENT_MAX_NEWLINES = 5;
+const ANONYMOUS_COMMENT_CONTROL_RE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g;
+
+function sanitizeAnonymousCommentText(raw) {
+  return String(raw ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(ANONYMOUS_COMMENT_CONTROL_RE, '')
+    .replace(/\n(?:[ \t\u3000]*\n){2,}/g, '\n\n')
+    .trim();
+}
+
+function countAnonymousCommentNewlines(text) {
+  return (String(text ?? '').match(/\n/g) || []).length;
+}
+
+function injectImmediateNormalComment(comment) {
+  if (!comment || !comment.id || currentVideoId !== comment.videoId) return;
+  if (!videoFeatureEnabled('comments') || hideVideoComment(comment.text)) return;
+  immediateNormalComments.set(comment.id, comment);
+  if (sortableCommentRows.some(row => row.comment.id === comment.id)) return;
+  const entry = {
+    comment,
+    replies: [],
+    node: null,
+    signature: JSON.stringify([comment, []])
+  };
+  sortableCommentRows.push(entry);
+  const prevTotal = Number(commentList.dataset.totalComments || 0);
+  commentList.dataset.totalComments = String(prevTotal + 1);
+  commentSortSelect.disabled = false;
+  renderSortedComments();
+}
+
+async function sendAnonymousComment({ videoId, text }, anchor) {
+  const requestId = crypto.randomUUID();
+  const payload = {
+    action: 'post',
+    type: 'normal',
+    videoId,
+    text,
+    parentId: null,
+    requestId
+  };
+  const sameContext = () => !isSignedInUser() && currentVideoId === videoId;
+  const feedback = beginOwnPostFeedback(payload, anchor, ANONYMOUS_POST_OWNER_KEY);
+
+  try {
+    const appToken = await getSubmovieAppCheckToken(false);
+    const headers = { 'Content-Type': 'application/json' };
+    if (appToken) headers['X-Firebase-AppCheck'] = appToken;
+
+    const response = await fetch(ANONYMOUS_COMMENT_ENDPOINT, {
+      method: 'POST',
+      credentials: 'omit',
+      headers,
+      body: JSON.stringify({ videoId, text, requestId })
+    });
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok || !data || data.ok !== true) {
+      let message;
+      if (response.status === 429) {
+        const retryAfter = Number(data?.retryAfter) || Number(response.headers.get('Retry-After')) || 0;
+        message = typeof data?.error === 'string' && data.error
+          ? data.error
+          : retryAfter > 0
+            ? t("連続投稿はできません。あと{0}秒待ってから送信してください。", retryAfter)
+            : t("投稿回数の上限に達しました。少し待ってから送信してください。");
+      } else if (typeof data?.error === 'string' && data.error) {
+        message = data.error;
+      } else if (response.status === 401) {
+        message = t("安全性を確認できませんでした。ページを再読み込みしてください。");
+      } else if (response.status === 403) {
+        message = t("現在、未ログインでのコメント投稿は利用できません。ログインして投稿してください。");
+      } else {
+        message = t("コメントを送信できませんでした。通信状態を確認して少し待ってから再試行してください。");
+      }
+
+      if (sameContext()) {
+        showGuardNotice(anchor, {
+          message,
+          warnings: response.status === 429 ? 5 : 0
+        });
+      }
+
+      const error = new Error(message);
+      error.limitNoticeShown = true;
+      throw error;
+    }
+
+    finishOwnPostFeedback(feedback, sameContext() ? data : null);
+    if (sameContext() && typeof data.commentId === 'string' && data.commentId) {
+      const createdMs = Number.isFinite(data.createdAtMs) ? data.createdAtMs : Date.now();
+      injectImmediateNormalComment({
+        id: data.commentId,
+        videoId,
+        text,
+        author: '匿名',
+        authorUid: null,
+        isAnonymous: true,
+        type: 'normal',
+        parentId: null,
+        editCount: 0,
+        likes: 0,
+        dislikes: 0,
+        ratingSchemaVersion: 2,
+        ratingRevision: 0,
+        createdAt: { toMillis: () => createdMs }
+      });
+    }
+    return data;
+  } catch (error) {
+    finishOwnPostFeedback(feedback, null);
+    if (!error.limitNoticeShown) {
+      const message = t("コメントを送信できませんでした。通信状態を確認して少し待ってから再試行してください。");
       if (sameContext()) showGuardNotice(anchor, { message });
       error.limitNoticeShown = true;
     }
@@ -6138,6 +6313,25 @@ function syncDanmakuAuthUi() {
   anonNotice.textContent = t("未ログインのため匿名で弾幕を投稿します（75文字まで・URL不可・連投制限あり）");
 }
 
+function syncCommentAuthUi() {
+  const signedIn = isSignedInUser();
+  const placeholderKey = signedIn
+    ? "コメントを追加..."
+    : "未ログイン（匿名）でコメントを追加（300文字まで・URL不可）...";
+  commentInput.dataset.uiPlaceholder = placeholderKey;
+  commentInput.placeholder = t(placeholderKey);
+  commentInput.maxLength = signedIn ? 2000 : ANONYMOUS_COMMENT_MAX_LENGTH;
+
+  const anonMeta = document.getElementById('commentAnonMeta');
+  if (anonMeta) {
+    anonMeta.hidden = signedIn || !currentVideoPolicy.commentsEnabled;
+  }
+  const anonNotice = document.getElementById('commentAnonNotice');
+  if (anonNotice) {
+    anonNotice.textContent = t("未ログイン（匿名）でコメントできます（300文字まで・URL不可・連投制限あり）");
+  }
+}
+
 function applyVideoInteractionSettings() {
   const ready = !currentVideoPolicy.pending && !currentVideoPolicy.unavailable;
   const commentsOn = videoFeatureEnabled('comments');
@@ -6184,6 +6378,7 @@ function applyVideoInteractionSettings() {
   danmakuNotice.hidden = currentVideoPolicy.danmakuEnabled;
   danmakuNotice.textContent = t("投稿者が弾幕をオフにしています。");
   syncDanmakuAuthUi();
+  syncCommentAuthUi();
 
   if (!commentsOn) {
     const sheet = document.getElementById('mobileCommentsSheet');
@@ -9507,7 +9702,7 @@ dislikeBtn.addEventListener(
   const user = auth.currentUser;
 
   if (!user || user.isAnonymous) {
-    alert(t("コメント・評価をするにはログインしてください。"));
+    alert(t("返信・評価をするにはログインしてください。"));
     return false;
   }
 
@@ -9541,18 +9736,18 @@ function closeTextCommentComposer() {
 
 // 入力欄を押したら、右下のボタンを表示
 commentInput.addEventListener('focus', () => {
-  const user = auth.currentUser;
-  if (!user || user.isAnonymous) return;
+  if (!videoFeatureEnabled('comments')) return;
 
   commentComposeActions.hidden = false;
   syncTextCommentActions();
 });
 
 commentInput.addEventListener('input', function() {
-  if (auth.currentUser && !auth.currentUser.isAnonymous) {
+  if (videoFeatureEnabled('comments')) {
     commentComposeActions.hidden = false;
   }
 
+  commentComposeStatus.textContent = '';
   syncTextCommentActions();
   autoResizeTextArea(this);
 });
@@ -9579,13 +9774,73 @@ commentCancelBtn.addEventListener('click', () => {
 
 // 本文だけを投稿する
 commentSubmitBtn.addEventListener('click', async () => {
-  if (textCommentSending || !requireCommentLogin()) return;
+  if (textCommentSending) return;
+
+  const signedIn = isSignedInUser();
+  const videoId = currentVideoId;
+  if (!videoId) return;
+
+  if (!signedIn) {
+    const text = sanitizeAnonymousCommentText(commentInput.value);
+    if (!text) return;
+    if (!canSendVideoComment('normal', text)) return;
+
+    if (countAnonymousCommentNewlines(text) > ANONYMOUS_COMMENT_MAX_NEWLINES) {
+      commentComposeStatus.textContent =
+        t("未ログインのコメントの改行は5回までにしてください。");
+      return;
+    }
+
+    if (text.length > ANONYMOUS_COMMENT_MAX_LENGTH) {
+      commentComposeStatus.textContent =
+        t("未ログインのコメントは300文字以内で入力してください。");
+      return;
+    }
+
+    if (containsAnonymousDanmakuUrl(text)) {
+      commentComposeStatus.textContent =
+        t("未ログインのコメントにはURLを含められません。");
+      return;
+    }
+
+    textCommentSending = true;
+    commentInput.readOnly = true;
+    commentSubmitBtn.textContent = t("送信中…");
+    commentComposeStatus.textContent = '';
+    syncTextCommentActions();
+
+    try {
+      await sendAnonymousComment({ videoId, text }, commentInput);
+
+      if (
+        currentVideoId === videoId &&
+        !isSignedInUser() &&
+        sanitizeAnonymousCommentText(commentInput.value) === text
+      ) {
+        closeTextCommentComposer();
+        commentInput.blur();
+      }
+    } catch (error) {
+      if (error.limitNoticeShown) return;
+      console.error('匿名コメント送信失敗:', error);
+
+      if (currentVideoId === videoId && !isSignedInUser()) {
+        commentComposeStatus.textContent =
+          t("コメントを送信できませんでした。通信状態を確認して少し待ってから再試行してください。");
+      }
+    } finally {
+      textCommentSending = false;
+      commentInput.readOnly = false;
+      commentSubmitBtn.textContent = t("コメント");
+      syncTextCommentActions();
+    }
+    return;
+  }
 
   const user = auth.currentUser;
-  const videoId = currentVideoId;
   const text = commentInput.value.trim();
 
-  if (!videoId || !text) return;
+  if (!text) return;
   if (!canSendVideoComment('normal', text)) return;
 
   if (text.length > 2000) {
@@ -9656,6 +9911,7 @@ onAuthStateChanged(auth, user => {
     closeTextCommentComposer();
   }
   syncDanmakuAuthUi();
+  syncCommentAuthUi();
 });
 
 // 既に投稿された画像の表示・削除用
@@ -9845,6 +10101,7 @@ danmakuSubmitBtn.addEventListener('click', async () => {
   }
 });
 syncDanmakuAuthUi();
+syncCommentAuthUi();
 
 let commentPinState = { videoId: '', id: '', owner: '' };
 let commentPinRequest = 0;
@@ -10892,7 +11149,7 @@ let refreshDanmakuWindow=null;
 function loadComments(){
  if(unsubscribeComments)unsubscribeComments();
  const videoId=currentVideoId;let active=true,normalStop=null,danmakuStop=null,legacyStop=null,windowKey=null,normalRows=[],countTimer=null,lastCountAt=0;
- normalCommentVisible=20;sortableCommentRows=[];videoComments=[];commentSortSelect.disabled=true;commentList.textContent=t("読み込み中…");commentList.dataset.totalComments='0';
+ normalCommentVisible=20;sortableCommentRows=[];videoComments=[];immediateNormalComments.clear();commentSortSelect.disabled=true;commentList.textContent=t("読み込み中…");commentList.dataset.totalComments='0';
  if(replyThreadVideoId!==videoId){replyThreadStates.clear();replyThreadVideoId=videoId;}
  loadCommentPin(videoId);updateWatchDanmakuCount(null,videoId);
  const current=()=>active&&currentVideoId===videoId;
@@ -10904,8 +11161,12 @@ function loadComments(){
  }
  function renderNormal(rows){
   if(!current())return;
+  const serverIds=new Set(rows.map(row=>row.id));
+  for(const id of serverIds)immediateNormalComments.delete(id);
+  const pendingLocal=[...immediateNormalComments.values()].filter(row=>row.videoId===videoId&&!serverIds.has(row.id));
+  const mergedRows=pendingLocal.length?[...rows,...pendingLocal]:rows;
   const drafts=new Map([...commentList.querySelectorAll('.reply-input-area textarea')].filter(t=>t.value).map(t=>[t.id,{value:t.value,height:t.style.height,open:t.closest('.reply-input-area').style.display}]));
-  normalRows=rows.filter(visible);const groups=new Map();
+  normalRows=mergedRows.filter(visible);const groups=new Map();
   for(const row of normalRows)if(row.parentId){if(!groups.has(row.parentId))groups.set(row.parentId,[]);groups.get(row.parentId).push(row);}
   for(const replies of groups.values())replies.sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0)||a.id.localeCompare(b.id));
   const parents=normalRows.filter(row=>!row.parentId),ids=new Set(parents.map(row=>row.id));
@@ -14339,7 +14600,6 @@ function subMovieIsMuted(...values) {
   });
 
   const inputSelector = [
-    '#commentInput',
     'textarea[id^="reply-input-"]'
   ].join(',');
 
@@ -14353,7 +14613,6 @@ function subMovieIsMuted(...values) {
     '#blockUserBtn',
     '#uploadMenuBtn',
     '#myUploadBtn',
-    '#commentSubmitBtn',
     '.like-comment-btn',
     '.dislike-comment-btn',
     '.reply-toggle-btn',
@@ -14387,7 +14646,7 @@ function subMovieIsMuted(...values) {
       return t("この操作を行うには、ログインしてください。");
     }
 
-    return t("コメントや返信を投稿するには、ログインしてください。");
+    return t("返信を投稿するには、ログインしてください。");
   }
 
   // 入力欄を押した瞬間に案内を表示。
